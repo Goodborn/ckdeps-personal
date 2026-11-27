@@ -23,3 +23,7 @@ pkg/
 # OS
 .DS_Store
 Thumbs.db
+
+# local KDE backups / logs never belong in the repo
+ckdeps-backups/
+ckdeps-logs/

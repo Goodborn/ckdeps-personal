@@ -1,83 +1,57 @@
-"""CKDEPS — Application entry point."""
+"""CKDEPS — GTK4 / libadwaita application."""
 
 import sys
+
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Gtk, Adw, Gio, GLib
+from gi.repository import Adw, Gio, Gtk  # noqa: E402
 
-from . import __app_id__, __version__, __app_name__
-from .window import CKDEPSWindow
-import os
+from . import __app_id__, __app_name__, __version__  # noqa: E402
 
 
 class CKDEPSApp(Adw.Application):
-    """Main GTK4/Adwaita application."""
-
-    def __init__(self):
-        super().__init__(
-            application_id=__app_id__,
-            flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
-        )
-
-    def do_activate(self):
-        """Create and show the main window."""
-        style_manager = Adw.StyleManager.get_default()
-        style_manager.set_color_scheme(Adw.ColorScheme.PREFER_DARK)
-
-        win = self.props.active_window
-        if not win:
-            win = CKDEPSWindow(self)
-        win.present()
+    def __init__(self, demo=False):
+        app_id = __app_id__ + (".Demo" if demo else "")
+        super().__init__(application_id=app_id, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        self.demo = demo
 
     def do_startup(self):
-        """Called when the application starts."""
         Adw.Application.do_startup(self)
+        # Dark by default, but follow the system if it asks for light explicitly
+        Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.PREFER_DARK)
+        for name, cb, accels in (("about", self._about, []),
+                                 ("quit", self._quit, ["<Control>q"])):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", cb)
+            self.add_action(action)
+            if accels:
+                self.set_accels_for_action(f"app.{name}", accels)
 
-        # About action
-        about_action = Gio.SimpleAction.new("about", None)
-        about_action.connect("activate", self._on_about)
-        self.add_action(about_action)
+    def do_activate(self):
+        from .ui.window import MainWindow
+        win = self.props.active_window or MainWindow(self, demo=self.demo)
+        win.present()
 
-        # Quit action — route through the active window's close-request so
-        # Ctrl+Q respects the same in-progress-install guard as the header
-        # quit button and the window manager's own close signal.
-        quit_action = Gio.SimpleAction.new("quit", None)
-        quit_action.connect("activate", self._on_quit_action)
-        self.add_action(quit_action)
-        self.set_accels_for_action("app.quit", ["<Control>q"])
-
-    def _on_quit_action(self, *_args):
+    def _quit(self, *_):
         win = self.props.active_window
-        if win:
-            win.close()
-        else:
-            self.quit()
+        win.close() if win else self.quit()
 
-    def _on_about(self, *_args):
-        """Show about dialog."""
-        about = Adw.AboutWindow(
-            transient_for=self.props.active_window,
-            application_name=__app_name__,
-            application_icon=__app_id__,
-            developer_name="Goodborn",
-            version=__version__,
-            developers=["Goodborn"],
-            copyright="© 2026 Goodborn",
+    def _about(self, *_):
+        about = Adw.AboutDialog(
+            application_name=__app_name__, application_icon=__app_id__, version=__version__,
+            developer_name="Goodborn", developers=["Goodborn"], copyright="© 2026 Goodborn",
             license_type=Gtk.License.GPL_3_0,
-            website="https://github.com/goodborn/ckdeps-personal",
-            issue_url="https://github.com/goodborn/ckdeps-personal/issues",
-            comments="Beautiful system deployment wizard for Arch-based distros.\n"
-                     "Install packages, configure extras, and bootstrap your system.",
+            website="https://github.com/Goodborn/ckdeps-personal",
+            issue_url="https://github.com/Goodborn/ckdeps-personal/issues",
+            comments="Gets a fresh Arch-based KDE install ready: apps, tweaks and the Goodborn KDE look.",
         )
-        about.present()
+        about.add_credit_section("Bundled themes and widgets", [
+            "Layan — vinceliuice", "Reversal icons — yeyushengfan258", "Flat Remix GTK — daniruiz",
+            "Andromeda Launcher — EliverLara", "Panel Colorizer — luisbocanegra",
+            "Space colour scheme — KDE Store", "kitty icon — DinkDonk"])
+        about.present(self.props.active_window)
 
 
-def main():
-    """Application main entry point."""
-    app = CKDEPSApp()
-    return app.run(sys.argv)
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+def main(demo=False):
+    return CKDEPSApp(demo=demo).run(sys.argv[:1])

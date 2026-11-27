@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=CKDEPS
-Comment=Beautiful system deployment wizard for Arch-based distros
+Comment=Set up a fresh Arch-based KDE install: apps, tweaks and the Goodborn KDE look
 Exec=ckdeps
 Icon=com.goodborn.ckdeps
 Terminal=false

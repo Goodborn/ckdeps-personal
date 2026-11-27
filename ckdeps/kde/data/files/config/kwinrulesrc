@@ -1,0 +1,84 @@
+[284b7821-2c57-44e8-bf07-e57a5aac8566]
+Description=vm-curator terminal - no transparency
+opacityactive=100
+opacityactiverule=2
+opacityinactive=100
+opacityinactiverule=2
+title=vm-curator
+titlematch=2
+wmclass=kitty
+wmclassmatch=1
+
+[2863eeff-6698-4245-9fa4-e24b5846209d]
+Description=Kitty Window Settings
+opacityactive=96
+opacityactiverule=2
+size=650,535
+sizerule=3
+wmclass=kitty
+wmclassmatch=1
+
+[877ce960-c8a3-46a5-9e92-ba96f9470364]
+Description=mpv - no transparency
+opacityactive=100
+opacityactiverule=2
+opacityinactive=100
+opacityinactiverule=2
+wmclass=mpv
+wmclassmatch=1
+
+[8e60a2ca-8f2f-4ea1-a235-452889999155]
+Description=Zen Browser PiP
+above=true
+aboverule=2
+layer=osd
+layerrule=2
+title=Picture-in-Picture
+titlematch=1
+types=1
+wmclass=zen
+wmclassmatch=1
+
+[General]
+Order=8e60a2ca-8f2f-4ea1-a235-452889999155,f2b59ffa-85ba-4f40-b1de-e7095ac782eb,e0d14835-f86b-4032-b40c-9ce725c98b28,284b7821-2c57-44e8-bf07-e57a5aac8566,2863eeff-6698-4245-9fa4-e24b5846209d,877ce960-c8a3-46a5-9e92-ba96f9470364,f1112dae-b9bd-4ffa-b78e-04ec041903d5
+
+[e0d14835-f86b-4032-b40c-9ce725c98b28]
+Description=Brave PiP fix
+above=true
+aboverule=2
+decorationpolicy=none
+decorationpolicyrule=2
+desktops=\\0
+desktopsrule=2
+layer=osd
+layerrule=2
+title=Picture in picture
+titlematch=1
+wmclass=brave brave
+wmclasscomplete=true
+wmclassmatch=1
+
+[f1112dae-b9bd-4ffa-b78e-04ec041903d5]
+Description=Jellyfin Desktop - no transparency
+decorationpolicy=none
+decorationpolicyrule=3
+opacityactive=100
+opacityactiverule=2
+opacityinactive=100
+opacityinactiverule=2
+wmclass=org.jellyfin.JellyfinDesktop
+wmclassmatch=1
+
+[f2b59ffa-85ba-4f40-b1de-e7095ac782eb]
+Description=Firefox PiP fix
+above=true
+aboverule=2
+desktops=\\0
+desktopsrule=2
+layer=osd
+layerrule=2
+title=Picture-in-Picture
+titlematch=1
+types=1
+wmclass=firefox
+wmclassmatch=1

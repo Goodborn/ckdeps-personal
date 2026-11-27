@@ -1,11 +1,11 @@
 # Maintainer: Goodborn <goodborn@users.noreply.github.com>
 # Local PKGBUILD — install from current directory (for testing)
 pkgname=ckdeps
-pkgver=1.0.0
+pkgver=2.0.0
 pkgrel=1
-pkgdesc="Beautiful GTK4 system deployment wizard for Arch-based distros"
+pkgdesc="Set up a fresh Arch-based KDE install: apps, tweaks and the Goodborn KDE look"
 arch=('any')
-url="https://github.com/goodborn/ckdeps-personal"
+url="https://github.com/Goodborn/ckdeps-personal"
 license=('GPL-3.0-or-later')
 depends=(
     'python'

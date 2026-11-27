@@ -1,0 +1,27 @@
+CKDEPS — Copyright (C) 2026 Goodborn — GPL-3.0-or-later (see LICENSE)
+
+This repository bundles unmodified copies (unless noted) of the following
+third-party works in ckdeps/kde/data/assets/. They keep their own licenses
+and copyright; CKDEPS only redistributes them so a restore works offline
+and gives exactly the same result.
+
+  Layan KDE theme (aurorae, Plasma style, global theme)
+      vinceliuice — https://github.com/vinceliuice/Layan-kde — GPL-3.0
+  Layan Steam Plasma style
+      Modified copy of Layan's Plasma style (dialog backgrounds darker and
+      more opaque, stronger shadow) — GPL-3.0, changes by Goodborn
+  Space colour scheme
+      KDE Store — https://store.kde.org/p/2231777 — GPL-3.0
+  Reversal icon theme
+      yeyushengfan258 — https://github.com/yeyushengfan258/Reversal-icon-theme — GPL-3.0
+      (one dangling upstream symlink removed)
+  Flat Remix GTK
+      daniruiz — https://github.com/daniruiz/flat-remix-gtk — GPL-3.0
+  Andromeda Launcher
+      EliverLara — https://github.com/EliverLara/AndromedaLauncher — GPL-3.0
+  Panel Colorizer
+      Luis Bocanegra — https://github.com/luisbocanegra/plasma-panel-colorizer — GPL-3.0
+  kitty icon (kitty-dark.png)
+      DinkDonk — https://github.com/DinkDonk/kitty-icon — MIT
+  Adwaita Dark kitty theme (ckdeps/kde/data/files/config/kitty/current-theme.conf)
+      Emil Löfquist — https://github.com/ewal/kitty-adwaita — MIT

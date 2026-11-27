@@ -1,0 +1,900 @@
+{
+ "files": [
+  "autostart:eu.betterbird.Betterbird.desktop",
+  "autostart:gpu-screen-recorder-ui.desktop",
+  "autostart:localsend_app.desktop",
+  "config:gtk-3.0/colors.css",
+  "config:gtk-3.0/gtk.css",
+  "config:gtk-3.0/settings.ini",
+  "config:gtk-4.0/colors.css",
+  "config:gtk-4.0/gtk.css",
+  "config:gtk-4.0/settings.ini",
+  "config:gtkrc",
+  "config:gtkrc-2.0",
+  "config:kdedefaults/kdeglobals",
+  "config:kdedefaults/ksplashrc",
+  "config:kdedefaults/kwinrc",
+  "config:kdedefaults/package",
+  "config:kdedefaults/plasmarc",
+  "config:kitty/current-theme.conf",
+  "config:kitty/kitty.conf",
+  "config:kwinrulesrc",
+  "config:panel-colorizer/presets/Glass/settings.json",
+  "config:xsettingsd/xsettingsd.conf",
+  "data:applications/kitty.desktop"
+ ],
+ "groups": {
+  "dolphinrc|[KFileDialog Settings]": {
+   "Places Icons Auto-resize": "false",
+   "Places Icons Static Size": "22"
+  },
+  "kcminputrc|[ButtonRebinds][Mouse]": {
+   "ExtraButton1": "Key,Alt+]",
+   "ExtraButton2": "Key,Alt+\\\\\\\\"
+  },
+  "kdeglobals|[ColorEffects:Disabled]": {
+   "ChangeSelectionColor": "",
+   "Color": "56,56,56",
+   "ColorAmount": "0",
+   "ColorEffect": "0",
+   "ContrastAmount": "0.65",
+   "ContrastEffect": "1",
+   "Enable": "",
+   "IntensityAmount": "0.1",
+   "IntensityEffect": "2"
+  },
+  "kdeglobals|[ColorEffects:Inactive]": {
+   "ChangeSelectionColor": "true",
+   "Color": "112,111,110",
+   "ColorAmount": "0.025000000000000001",
+   "ColorEffect": "2",
+   "ContrastAmount": "0.10000000000000001",
+   "ContrastEffect": "2",
+   "Enable": "false",
+   "IntensityAmount": "0",
+   "IntensityEffect": "0"
+  },
+  "kdeglobals|[Colors:Button]": {
+   "BackgroundAlternate": "69,103,160",
+   "BackgroundNormal": "41,44,51",
+   "DecorationFocus": "81,129,208",
+   "DecorationHover": "81,129,208",
+   "ForegroundActive": "81,129,208",
+   "ForegroundInactive": "102,106,115",
+   "ForegroundLink": "190,204,238",
+   "ForegroundNegative": "237,37,78",
+   "ForegroundNeutral": "255,106,0",
+   "ForegroundNormal": "254,254,254",
+   "ForegroundPositive": "179,226,53",
+   "ForegroundVisited": "124,183,255"
+  },
+  "kdeglobals|[Colors:Complementary]": {
+   "DecorationFocus": "81,129,208",
+   "DecorationHover": "81,129,208",
+   "ForegroundActive": "81,129,208",
+   "ForegroundLink": "81,129,208",
+   "ForegroundNegative": "255,4,74",
+   "ForegroundNeutral": "255,170,90",
+   "ForegroundPositive": "179,226,53",
+   "ForegroundVisited": "199,77,237"
+  },
+  "kdeglobals|[Colors:Selection]": {
+   "BackgroundAlternate": "63,97,154",
+   "BackgroundNormal": "63,97,154",
+   "DecorationFocus": "81,129,208",
+   "DecorationHover": "81,129,208",
+   "ForegroundActive": "81,129,208",
+   "ForegroundInactive": "255,255,255",
+   "ForegroundLink": "190,204,238",
+   "ForegroundNegative": "237,37,78",
+   "ForegroundNeutral": "255,106,0",
+   "ForegroundNormal": "255,255,255",
+   "ForegroundPositive": "179,226,53",
+   "ForegroundVisited": "189,195,199"
+  },
+  "kdeglobals|[Colors:Tooltip]": {
+   "BackgroundAlternate": "47,52,63",
+   "BackgroundNormal": "0,0,0",
+   "DecorationFocus": "81,129,208",
+   "DecorationHover": "81,129,208",
+   "ForegroundActive": "81,129,208",
+   "ForegroundInactive": "102,106,115",
+   "ForegroundLink": "81,129,208",
+   "ForegroundNegative": "237,37,78",
+   "ForegroundNeutral": "255,106,0",
+   "ForegroundNormal": "211,218,227",
+   "ForegroundPositive": "179,226,53",
+   "ForegroundVisited": "82,148,226"
+  },
+  "kdeglobals|[Colors:View]": {
+   "BackgroundAlternate": "46,52,64",
+   "BackgroundNormal": "22,24,29",
+   "DecorationFocus": "81,129,208",
+   "DecorationHover": "81,129,208",
+   "ForegroundActive": "81,129,208",
+   "ForegroundInactive": "102,106,115",
+   "ForegroundLink": "190,204,238",
+   "ForegroundNegative": "237,37,78",
+   "ForegroundNeutral": "255,106,0",
+   "ForegroundNormal": "254,254,254",
+   "ForegroundPositive": "179,226,53",
+   "ForegroundVisited": "124,183,255"
+  },
+  "kdeglobals|[Colors:Window]": {
+   "BackgroundAlternate": "47,52,63",
+   "BackgroundNormal": "28,31,37",
+   "DecorationFocus": "81,129,208",
+   "DecorationHover": "81,129,208",
+   "ForegroundActive": "81,129,208",
+   "ForegroundInactive": "102,106,115",
+   "ForegroundLink": "190,204,238",
+   "ForegroundNegative": "237,37,78",
+   "ForegroundNeutral": "255,106,0",
+   "ForegroundNormal": "254,254,254",
+   "ForegroundPositive": "179,226,53",
+   "ForegroundVisited": "124,183,255"
+  },
+  "kdeglobals|[Shortcuts]": {
+   "Activate Next Tab": "Ctrl+PgDown",
+   "EditBookmarks": "",
+   "Goto": "",
+   "GotoPage": ""
+  },
+  "kdeglobals|[WM]": {
+   "activeBackground": "47,52,63",
+   "activeBlend": "47,52,63",
+   "activeForeground": "211,218,227",
+   "inactiveBackground": "47,52,63",
+   "inactiveBlend": "47,52,63",
+   "inactiveForeground": "102,106,115"
+  },
+  "kiorc|[Confirmations]": {
+   "ConfirmDelete": "true",
+   "ConfirmEmptyTrash": "true",
+   "ConfirmTrash": "false"
+  },
+  "kiorc|[Executable scripts]": {
+   "behaviourOnLaunch": "execute"
+  },
+  "ktrashrc|[@HOME@/.local/share/Trash]": {
+   "Days": "7",
+   "LimitReachedAction": "0",
+   "Percent": "10",
+   "UseSizeLimit": "true",
+   "UseTimeLimit": "false"
+  },
+  "kwinrc|[Desktops]": {
+   "Id_1": "d6552ec4-10ef-42bb-8ff2-3f5289a0a41e",
+   "Id_2": "0b7428f3-0c0d-4ca7-a859-9d30f8770cff",
+   "Number": "2",
+   "Rows": "1"
+  },
+  "kwinrc|[Effect-translucency]": {
+   "Dialogs": "100",
+   "ExcludeFullScreen": "true",
+   "Inactive": "95",
+   "Menus": "100",
+   "MoveResize": "80"
+  },
+  "kxkbrc|[Layout]": {
+   "DisplayNames": ",",
+   "LayoutList": "us,de",
+   "Use": "true",
+   "VariantList": ","
+  },
+  "xdg-desktop-portal-kderc|[KFileDialog Settings]": {
+   "detailViewIconSize": "32",
+   "iconViewIconSize": "32"
+  }
+ },
+ "special": {
+  "mimeapps": {
+   "defaults": {
+    "application/pdf": "org.kde.okular.desktop",
+    "application/x-extension-htm": "zen.desktop",
+    "application/x-extension-html": "zen.desktop",
+    "application/x-extension-shtml": "zen.desktop",
+    "application/x-extension-xht": "zen.desktop",
+    "application/x-extension-xhtml": "zen.desktop",
+    "application/x-matroska": "mpv.desktop",
+    "application/xhtml+xml": "zen.desktop",
+    "audio/aac": "namida.desktop",
+    "audio/mp4": "namida.desktop",
+    "audio/mpeg": "namida.desktop",
+    "audio/mpegurl": "namida.desktop",
+    "audio/ogg": "namida.desktop",
+    "audio/vnd.rn-realaudio": "namida.desktop",
+    "audio/vorbis": "namida.desktop",
+    "audio/x-flac": "namida.desktop",
+    "audio/x-mp3": "namida.desktop",
+    "audio/x-mpegurl": "namida.desktop",
+    "audio/x-ms-wma": "namida.desktop",
+    "audio/x-musepack": "namida.desktop",
+    "audio/x-oggflac": "namida.desktop",
+    "audio/x-pn-realaudio": "namida.desktop",
+    "audio/x-scpls": "namida.desktop",
+    "audio/x-vorbis": "namida.desktop",
+    "audio/x-vorbis+ogg": "namida.desktop",
+    "audio/x-wav": "namida.desktop",
+    "text/html": "zen.desktop",
+    "video/3gp": "mpv.desktop",
+    "video/3gpp": "mpv.desktop",
+    "video/3gpp2": "mpv.desktop",
+    "video/avi": "mpv.desktop",
+    "video/divx": "mpv.desktop",
+    "video/dv": "mpv.desktop",
+    "video/fli": "mpv.desktop",
+    "video/flv": "mpv.desktop",
+    "video/matroska": "mpv.desktop",
+    "video/mp2t": "mpv.desktop",
+    "video/mp4": "mpv.desktop",
+    "video/mp4v-es": "mpv.desktop",
+    "video/mpeg": "mpv.desktop",
+    "video/msvideo": "mpv.desktop",
+    "video/ogg": "mpv.desktop",
+    "video/quicktime": "mpv.desktop",
+    "video/vnd.divx": "mpv.desktop",
+    "video/vnd.mpegurl": "mpv.desktop",
+    "video/vnd.rn-realvideo": "mpv.desktop",
+    "video/webm": "mpv.desktop",
+    "video/x-avi": "mpv.desktop",
+    "video/x-flv": "mpv.desktop",
+    "video/x-m4v": "mpv.desktop",
+    "video/x-matroska": "mpv.desktop",
+    "video/x-mpeg2": "mpv.desktop",
+    "video/x-ms-asf": "mpv.desktop",
+    "video/x-ms-wmv": "mpv.desktop",
+    "video/x-ms-wmx": "mpv.desktop",
+    "video/x-msvideo": "mpv.desktop",
+    "video/x-ogm": "mpv.desktop",
+    "video/x-ogm+ogg": "mpv.desktop",
+    "video/x-theora": "mpv.desktop",
+    "video/x-theora+ogg": "mpv.desktop",
+    "x-scheme-handler/chrome": "zen.desktop",
+    "x-scheme-handler/http": "zen.desktop",
+    "x-scheme-handler/https": "zen.desktop",
+    "x-scheme-handler/mailto": "eu.betterbird.Betterbird.desktop"
+   },
+   "op": "mimeapps"
+  },
+  "monitor": {
+   "fields": {
+    "colorProfileSource": "sRGB",
+    "highDynamicRange": false,
+    "maxBitsPerColor": 0,
+    "mode": {
+     "cvt": {
+      "clock": 594270,
+      "flags": 9,
+      "hdisplay": 1920,
+      "hskew": 0,
+      "hsyncEnd": 1980,
+      "hsyncStart": 1948,
+      "htotal": 2040,
+      "vdisplay": 1080,
+      "vscan": 0,
+      "vsyncEnd": 1145,
+      "vsyncStart": 1137,
+      "vtotal": 1215
+     },
+     "flags": 0
+    },
+    "overscan": 0,
+    "rgbRange": "Automatic",
+    "scale": 1,
+    "sdrBrightness": 200,
+    "transform": "Normal",
+    "vrrPolicy": "Never",
+    "wideColorGamut": false
+   },
+   "model": [
+    "SAM",
+    "4106"
+   ],
+   "op": "monitor"
+  },
+  "panel": {
+   "groups": [
+    [
+     [
+      "Containments",
+      "197"
+     ],
+     {
+      "activityId": "",
+      "formfactor": "2",
+      "immutability": "1",
+      "lastScreen": "0",
+      "location": "4",
+      "plugin": "org.kde.panel",
+      "wallpaperplugin": "org.kde.image"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "200"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.icontasks"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "200",
+      "Configuration",
+      "General"
+     ],
+     {
+      "groupingAppIdBlacklist": "brave-ainpckgeafmibalepjeeoahiacfcbpcj-Default",
+      "groupingLauncherUrlBlacklist": "applications:brave-ainpckgeafmibalepjeeoahiacfcbpcj-Default.desktop",
+      "interactiveMute": "false",
+      "launchers": "applications:kitty.desktop,applications:cachyos-pi.desktop,preferred://filemanager",
+      "wheelEnabled": "AllTask"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "201"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.marginsseparator"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202"
+     ],
+     {
+      "activityId": "",
+      "formfactor": "0",
+      "immutability": "1",
+      "lastScreen": "0",
+      "location": "0",
+      "plugin": "org.kde.plasma.systemtray",
+      "popupHeight": "432",
+      "popupWidth": "432",
+      "wallpaperplugin": "org.kde.image"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "203"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.kdeconnect"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "204"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.cameraindicator"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "205"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.clipboard"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "206"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.devicenotifier"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "207"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.manage-inputmethod"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "208"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.notifications"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "209"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.keyboardindicator"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "211"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.kscreen"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "212"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.dwellclicker"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "213"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.keyboardlayout"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "213",
+      "Configuration",
+      "General"
+     ],
+     {
+      "currentDetailsTab": "details"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "214"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.networkmanagement"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "214",
+      "Configuration",
+      "General"
+     ],
+     {
+      "currentDetailsTab": "details",
+      "migrated": "true"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "215"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.volume"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "215",
+      "Configuration",
+      "General"
+     ],
+     {
+      "currentTab": "streams",
+      "migrated": "true"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "217"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.battery"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "218"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.brightness"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "Applets",
+      "219"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.bluetooth"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "202",
+      "General"
+     ],
+     {
+      "extraItems": "org.kde.kdeconnect,org.kde.plasma.bluetooth,org.kde.plasma.cameraindicator,org.kde.plasma.devicenotifier,org.kde.plasma.manage-inputmethod,org.kde.plasma.notifications,org.kde.plasma.keyboardindicator,org.kde.kscreen,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.volume,org.kde.plasma.brightness,org.kde.plasma.battery,org.kde.plasma.clipboard,org.kde.plasma.dwellclicker",
+      "hiddenItems": "org.kde.plasma.brightness,org.kde.plasma.battery,org.kde.plasma.clipboard,gpu-screen-recorder-ui",
+      "knownItems": "org.kde.kdeconnect,org.kde.plasma.bluetooth,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.notifications,org.kde.plasma.keyboardindicator,org.kde.plasma.weather,org.kde.kscreen,org.kde.plasma.battery,org.kde.plasma.brightness,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.volume,org.kde.plasma.dwellclicker"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "220"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "AndromedaLauncher"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "220",
+      "Configuration",
+      "General"
+     ],
+     {
+      "activationIndicator": "false",
+      "customButtonImage": "windows",
+      "customGreeting": "@NAME@",
+      "enableGlow": "true",
+      "floating": "true",
+      "glowColor": "1",
+      "launcherPosition": "1",
+      "numberColumns": "5",
+      "numberOfRows": "4",
+      "useCustomButtonImage": "true"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "221"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.panelspacer"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "222"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.panelspacer"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "223"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "luisbocanegra.panel.colorizer"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "223",
+      "Configuration"
+     ],
+     {
+      "popupHeight": "451",
+      "popupWidth": "450"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "223",
+      "Configuration",
+      "General"
+     ],
+     {
+      "configurationOverrides": "{\"overrides\":{},\"associations\":[]}",
+      "globalSettings": "{\"panel\":{\"normal\":{\"enabled\":true,\"blurBehind\":false,\"backgroundColor\":{\"enabled\":true,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"Window\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"padding\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"flattenOnDeFloat\":false,\"backgroundClipping\":false,\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}}},\"busy\":{\"enabled\":false,\"blurBehind\":false,\"flattenOnDeFloat\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"padding\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}}},\"hovered\":{\"enabled\":false,\"blurBehind\":false,\"flattenOnDeFloat\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"padding\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}}},\"needsAttention\":{\"enabled\":false,\"blurBehind\":false,\"flattenOnDeFloat\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"padding\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}}},\"expanded\":{\"enabled\":false,\"blurBehind\":false,\"flattenOnDeFloat\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"padding\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}}}},\"widgets\":{\"normal\":{\"enabled\":true,\"blurBehind\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":true,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"textColor\",\"systemColorSet\":\"Window\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":4,\"bottom\":4}},\"spacing\":4,\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":false}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"backgroundClipping\":false,\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"opacity\":1,\"fontConfig\":{\"enabled\":false,\"font\":{\"familyOverride\":false,\"family\":\"\",\"weightOverride\":false,\"weight\":400,\"italicOverride\":false,\"italic\":true,\"underlineOverride\":false,\"underline\":true,\"pointSizeOverride\":false,\"pointSize\":10}}},\"busy\":{\"enabled\":false,\"blurBehind\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"spacing\":4,\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"opacity\":1,\"fontConfig\":{\"enabled\":false,\"font\":{\"familyOverride\":false,\"family\":\"\",\"weightOverride\":false,\"weight\":400,\"italicOverride\":false,\"italic\":true,\"underlineOverride\":false,\"underline\":true,\"pointSizeOverride\":false,\"pointSize\":10}}},\"hovered\":{\"enabled\":false,\"blurBehind\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"spacing\":4,\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"opacity\":1,\"fontConfig\":{\"enabled\":false,\"font\":{\"familyOverride\":false,\"family\":\"\",\"weightOverride\":false,\"weight\":400,\"italicOverride\":false,\"italic\":true,\"underlineOverride\":false,\"underline\":true,\"pointSizeOverride\":false,\"pointSize\":10}}},\"needsAttention\":{\"enabled\":false,\"blurBehind\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"spacing\":4,\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"opacity\":1,\"fontConfig\":{\"enabled\":false,\"font\":{\"familyOverride\":false,\"family\":\"\",\"weightOverride\":false,\"weight\":400,\"italicOverride\":false,\"italic\":true,\"underlineOverride\":false,\"underline\":true,\"pointSizeOverride\":false,\"pointSize\":10}}},\"expanded\":{\"enabled\":false,\"blurBehind\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"spacing\":4,\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"opacity\":1,\"fontConfig\":{\"enabled\":false,\"font\":{\"familyOverride\":false,\"family\":\"\",\"weightOverride\":false,\"weight\":400,\"italicOverride\":false,\"italic\":true,\"underlineOverride\":false,\"underline\":true,\"pointSizeOverride\":false,\"pointSize\":10}}}},\"trayWidgets\":{\"normal\":{\"enabled\":false,\"blurBehind\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"backgroundClipping\":false,\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"opacity\":1},\"busy\":{\"enabled\":false,\"blurBehind\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"opacity\":1},\"hovered\":{\"enabled\":false,\"blurBehind\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"opacity\":1},\"needsAttention\":{\"enabled\":false,\"blurBehind\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"opacity\":1},\"expanded\":{\"enabled\":false,\"blurBehind\":false,\"backgroundClipping\":false,\"backgroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#013eff\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"gradient\":{\"stops\":[{\"color\":\"#ff0000\",\"position\":0},{\"color\":\"#f9f54e\",\"position\":0.25},{\"color\":\"#21fd00\",\"position\":0.5},{\"color\":\"#0e1eff\",\"position\":0.75},{\"color\":\"#fd12ff\",\"position\":1}],\"orientation\":0},\"image\":{\"source\":\"\",\"fillMode\":2}},\"foregroundColor\":{\"enabled\":false,\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#fc0000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"border\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"borderSecondary\":{\"enabled\":false,\"customSides\":false,\"custom\":{\"widths\":{\"left\":0,\"bottom\":3,\"right\":0,\"top\":0},\"margin\":{\"enabled\":false,\"side\":{\"right\":0,\"left\":0,\"top\":0,\"bottom\":0}},\"radius\":{\"enabled\":false,\"corner\":{\"topLeft\":5,\"topRight\":5,\"bottomRight\":5,\"bottomLeft\":5}}},\"width\":0,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"highlightColor\",\"systemColorSet\":\"View\",\"custom\":\"#ff6c06\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true}},\"shadow\":{\"background\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0},\"foreground\":{\"enabled\":false,\"color\":{\"lightnessValue\":0.5,\"saturationValue\":0.5,\"alpha\":1,\"systemColor\":\"backgroundColor\",\"systemColorSet\":\"View\",\"custom\":\"#000000\",\"list\":[\"#ED8796\",\"#A6DA95\",\"#EED49F\",\"#8AADF4\",\"#F5BDE6\",\"#8BD5CA\",\"#f5a97f\"],\"followColor\":0,\"saturationEnabled\":false,\"lightnessEnabled\":false,\"animation\":{\"enabled\":false,\"interval\":3000,\"smoothing\":800},\"sourceType\":1,\"enabled\":true},\"size\":5,\"xOffset\":0,\"yOffset\":0}},\"opacity\":1},\"wideTrayArrow\":false,\"customCellSizeEnabled\":false,\"customCellSize\":22},\"stockPanelSettings\":{\"position\":3,\"alignment\":2,\"width\":2,\"visibility\":3,\"opacity\":2,\"floating\":false,\"screen\":{\"enabled\":false,\"value\":0},\"lengthMode\":{\"enabled\":false,\"value\":\"fill\"},\"thickness\":{\"enabled\":false,\"value\":48},\"visible\":{\"enabled\":false,\"value\":true}},\"configurationOverrides\":{\"overrides\":{},\"associations\":[]},\"nativePanel\":{\"background\":{\"enabled\":true,\"opacity\":1,\"shadow\":true},\"floatingDialogs\":false,\"floatingDialogsAllowOverride\":false,\"fillAreaOnDeFloat\":true,\"hideWhenNoWidgetsAreVisible\":false}}",
+      "hideWidget": "true",
+      "lastPreset": "@HOME@/.local/share/plasma/plasmoids/luisbocanegra.panel.colorizer/contents/ui/presets/Solid",
+      "panelWidgets": "[{\"id\":222,\"name\":\"org.kde.plasma.panelspacer\",\"title\":\"Panel Spacer\",\"icon\":\"distribute-horizontal-x\",\"inTray\":false},{\"id\":220,\"name\":\"AndromedaLauncher\",\"title\":\"Andromeda Launcher\",\"icon\":\"windows\",\"inTray\":false},{\"id\":200,\"name\":\"org.kde.plasma.icontasks\",\"title\":\"Icons-Only Task Manager\",\"icon\":\"preferences-system-windows\",\"inTray\":false},{\"id\":201,\"name\":\"org.kde.plasma.marginsseparator\",\"title\":\"Margins Separator\",\"icon\":\"filename-divider\",\"inTray\":false},{\"id\":221,\"name\":\"org.kde.plasma.panelspacer\",\"title\":\"Panel Spacer\",\"icon\":\"distribute-horizontal-x\",\"inTray\":false},{\"id\":202,\"name\":\"org.kde.plasma.systemtray\",\"title\":\"System Tray\",\"icon\":\"preferences-desktop-notification\",\"inTray\":false},{\"id\":225,\"name\":\"org.kde.plasma.digitalclock\",\"title\":\"Digital Clock\",\"icon\":\"preferences-system-time\",\"inTray\":false},{\"id\":227,\"name\":\"org.kde.plasma.showdesktop\",\"title\":\"Peek at Desktop\",\"icon\":\"user-desktop-symbolic\",\"inTray\":false},{\"id\":223,\"name\":\"luisbocanegra.panel.colorizer\",\"title\":\"Panel colorizer\",\"icon\":\"desktop\",\"inTray\":false},{\"id\":-1,\"name\":\"org.kde.plasma.notifications\",\"title\":\"Notifications\",\"icon\":\"notification-active-symbolic\",\"inTray\":true},{\"id\":-1,\"name\":\"Betterbird-systray-icon\",\"title\":\"Betterbird\",\"icon\":\"/opt/betterbird/chrome/icons/default/default.svg\",\"inTray\":true},{\"id\":-1,\"name\":\"Claude_status_icon_1\",\"title\":\"Claude\",\"icon\":\"\",\"inTray\":true},{\"id\":-1,\"name\":\"qBittorrent\",\"title\":\"qBittorrent\",\"icon\":\"\",\"inTray\":true},{\"id\":-1,\"name\":\"Cachy-Update\",\"title\":\"Cachy-Update\",\"icon\":\"cachy-update-blue-symbolic\",\"inTray\":true},{\"id\":-1,\"name\":\"org.kde.plasma.volume\",\"title\":\"Audio Volume\",\"icon\":\"audio-volume-medium-symbolic\",\"inTray\":true},{\"id\":-1,\"name\":\"org.kde.plasma.keyboardlayout\",\"title\":\"Keyboard Layout\",\"icon\":\"input-keyboard\",\"inTray\":true},{\"id\":-1,\"name\":\"org.kde.plasma.networkmanagement\",\"title\":\"Networks\",\"icon\":\"network-wired-activated-symbolic\",\"inTray\":true},{\"id\":-1,\"name\":\"org.kde.plasma.systemtray.expand\",\"title\":\"Show hidden icons\",\"icon\":\"arrow-down\",\"inTray\":true}]",
+      "presetAutoloading": "{\"enabled\":true,\"maximized\":\"@HOME@/.local/share/plasma/plasmoids/luisbocanegra.panel.colorizer/contents/ui/presets/Solid\",\"activeWindow\":\"@HOME@/.config/panel-colorizer/presets/Glass\",\"floating\":\"@HOME@/.config/panel-colorizer/presets/Glass\",\"normal\":\"@HOME@/.config/panel-colorizer/presets/Glass\",\"visibleWindows\":\"@HOME@/.config/panel-colorizer/presets/Glass\",\"touchingWindow\":\"@HOME@/.config/panel-colorizer/presets/Glass\",\"fullscreenWindow\":\"@HOME@/.config/panel-colorizer/presets/Glass\"}"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "225"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.digitalclock"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "225",
+      "Configuration"
+     ],
+     {
+      "popupHeight": "451",
+      "popupWidth": "560"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "225",
+      "Configuration",
+      "Appearance"
+     ],
+     {
+      "autoFontAndSize": "false",
+      "customDateFormat": "\\sd dddd\\s",
+      "dateFormat": "custom",
+      "firstDayOfWeek": "1",
+      "fontFamily": "Adwaita Sans",
+      "fontSize": "14",
+      "fontStyleName": "Regular",
+      "fontWeight": "400"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "Applets",
+      "227"
+     ],
+     {
+      "immutability": "1",
+      "plugin": "org.kde.plasma.showdesktop"
+     }
+    ],
+    [
+     [
+      "Containments",
+      "197",
+      "General"
+     ],
+     {
+      "AppletOrder": "222;220;200;201;221;202;225;227;223"
+     }
+    ]
+   ],
+   "op": "panel",
+   "views": {
+    "197": {
+     "": {
+      "floating": "1",
+      "shell": "org.kde.plasma.desktop"
+     },
+     "Defaults": {
+      "thickness": "46"
+     }
+    }
+   }
+  },
+  "tiling": {
+   "desktops": [
+    "d6552ec4-10ef-42bb-8ff2-3f5289a0a41e",
+    "0b7428f3-0c0d-4ca7-a859-9d30f8770cff"
+   ],
+   "op": "tiling",
+   "padding": "4",
+   "tiles": "{\"layoutDirection\":\"horizontal\",\"tiles\":[{\"width\":0.25},{\"width\":0.5},{\"width\":0.25}]}"
+  }
+ },
+ "values": {
+  "bluedevilglobalrc|[General]|bluetoothBlocked": "true",
+  "dolphinrc|[General]|ConfirmClosingMultipleTabs": "false",
+  "dolphinrc|[General]|RememberOpenedTabs": "false",
+  "dolphinrc|[General]|ShowSelectionToggle": "false",
+  "dolphinrc|[MainWindow]|MenuBar": "Disabled",
+  "kactivitymanagerd-pluginsrc|[Plugin-org.kde.ActivityManager.Resources.Scoring]|what-to-remember": "2",
+  "kded5rc|[Module-device_automounter]|autoload": "false",
+  "kdeglobals|[General]|AccentColor": "81,129,208",
+  "kdeglobals|[General]|ColorScheme": "Space",
+  "kdeglobals|[General]|ColorSchemeHash": "11b837ecb710a4e186a1c47aa9a40c5256248271",
+  "kdeglobals|[General]|TerminalApplication": "kitty",
+  "kdeglobals|[General]|TerminalService": "kitty.desktop",
+  "kdeglobals|[General]|accentColorFromWallpaper": "true",
+  "kdeglobals|[Icons]|Theme": "Reversal",
+  "kdeglobals|[KDE]|AnimationDurationFactor": "0.5",
+  "kdeglobals|[KDE]|LookAndFeelPackage": "com.github.vinceliuice.Layan",
+  "kdeglobals|[KDE]|contrast": "4",
+  "kdeglobals|[KDE]|frameContrast": "0.2",
+  "kdeglobals|[KDE]|widgetStyle": "Breeze",
+  "kglobalshortcutsrc|[KDE Keyboard Layout Switcher]|Switch to Last-Used Keyboard Layout": "Alt+Shift,Meta+Alt+L,Switch to Last-Used Keyboard Layout",
+  "kglobalshortcutsrc|[KDE Keyboard Layout Switcher]|Switch to Next Keyboard Layout": "Alt+Shift,Meta+Alt+K,Switch to Next Keyboard Layout",
+  "kglobalshortcutsrc|[kmix]|mic_mute": "Microphone Mute\\tAlt+],Microphone Mute\\tMeta+Volume Mute,Mute Microphone",
+  "kglobalshortcutsrc|[kmix]|mute": "Volume Mute\\tAlt+\\\\\\\\,Volume Mute,Mute",
+  "kglobalshortcutsrc|[ksmserver]|Log Out": "Ctrl+Alt+P\\tCtrl+Alt+Del,Ctrl+Alt+Del,Show Logout Screen",
+  "kglobalshortcutsrc|[kwin]|Kill Window": "Meta+Shift+Q,Meta+Ctrl+Esc,Kill Window",
+  "kglobalshortcutsrc|[kwin]|Switch to Desktop 1": "none,Ctrl+F1\\tMeta+F1,Switch to Desktop 1",
+  "kglobalshortcutsrc|[kwin]|Switch to Desktop 2": "none,Ctrl+F2\\tMeta+F2,Switch to Desktop 2",
+  "kglobalshortcutsrc|[kwin]|Switch to Next Desktop": "Meta+Tab,none,Switch to Next Desktop",
+  "kglobalshortcutsrc|[kwin]|Toggle Night Color": "Meta+N,none,Suspend/Resume Night Light",
+  "kglobalshortcutsrc|[kwin]|Walk Through Windows": "Alt+Tab,Alt+Tab\\tMeta+Tab,Walk Through Windows",
+  "kglobalshortcutsrc|[kwin]|Walk Through Windows (Reverse)": "Alt+Shift+Tab,Alt+Shift+Tab\\tMeta+Shift+Tab,Walk Through Windows (Reverse)",
+  "kglobalshortcutsrc|[kwin]|Window Close": "Meta+Q,Alt+F4,Close Window",
+  "kglobalshortcutsrc|[kwin]|Window Fullscreen": "Meta+F,none,Make Window Fullscreen",
+  "kglobalshortcutsrc|[kwin]|Window Maximize": "Meta+Space\\tMeta+PgUp,Meta+PgUp,Maximize Window",
+  "kglobalshortcutsrc|[kwin]|Window One Desktop to the Right": "Meta+Shift+Tab\\tMeta+Ctrl+Shift+Right,Meta+Ctrl+Shift+Right,Window One Desktop to the Right",
+  "kglobalshortcutsrc|[org_kde_powerdevil]|powerProfile": "none,Battery\\tMeta+B,Switch Power Profile",
+  "kglobalshortcutsrc|[plasmashell]|activate task manager entry 6": "none,Meta+6,Activate Task Manager Entry 6",
+  "kglobalshortcutsrc|[plasmashell]|activate task manager entry 7": "none,Meta+7,Activate Task Manager Entry 7",
+  "kglobalshortcutsrc|[plasmashell]|activate task manager entry 8": "none,Meta+8,Activate Task Manager Entry 8",
+  "kglobalshortcutsrc|[plasmashell]|activate task manager entry 9": "none,Meta+9,Activate Task Manager Entry 9",
+  "kglobalshortcutsrc|[plasmashell]|manage activities": "none,Meta+Q,Show Activity Switcher",
+  "kglobalshortcutsrc|[plasmashell]|next activity": "Meta+A,none,Walk through activities",
+  "kglobalshortcutsrc|[plasmashell]|previous activity": "Meta+Shift+A,none,Walk through activities (Reverse)",
+  "kglobalshortcutsrc|[plasmashell]|show dashboard": "none,Ctrl+F12,Show Desktop",
+  "kglobalshortcutsrc|[services][org.kde.krunner.desktop]|_launch": "Search\\tAlt+F2",
+  "kglobalshortcutsrc|[services][zen.desktop]|_launch": "Meta+B",
+  "klipperrc|[General]|KeepClipboardContents": "false",
+  "klipperrc|[General]|MaxClipItems": "1",
+  "ksmserverrc|[General]|loginMode": "emptySession",
+  "ksplashrc|[KSplash]|Engine": "none",
+  "ksplashrc|[KSplash]|Theme": "None",
+  "kwinrc|[Effect-overview]|BorderActivate": "9",
+  "kwinrc|[NightColor]|Active": "true",
+  "kwinrc|[Plugins]|blurEnabled": "true",
+  "kwinrc|[Plugins]|translucencyEnabled": "true",
+  "kwinrc|[Windows]|PerOutputVirtualDesktops": "true",
+  "kwinrc|[Windows]|RollOverDesktops": "true",
+  "kwinrc|[Xwayland]|XwaylandEisNoPromptApps": "xembedsniproxy,steam",
+  "kwinrc|[org.kde.kdecoration2]|library": "org.kde.kwin.aurorae.v2",
+  "plasmanotifyrc|[Notifications]|PopupPosition": "BottomRight",
+  "plasmarc|[Theme]|name": "Layan-Steam",
+  "powerdevilrc|[AC][SuspendAndShutdown]|AutoSuspendAction": "0"
+ }
+}

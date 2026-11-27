@@ -4,29 +4,27 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>CKDEPS</name>
-  <summary>Beautiful system deployment wizard for Arch-based distros</summary>
+  <summary>Set up a fresh Arch-based KDE install in one go</summary>
   <description>
     <p>
-      CKDEPS transforms your fresh-install experience into a beautiful,
-      guided wizard. Select packages from AUR and Flatpak, configure system extras, and
-      watch everything install with live progress tracking — all from a stunning GUI.
+      CKDEPS gets a fresh Arch-based install ready: pick your apps (repos, AUR and Flathub),
+      handy shell and system tweaks, and the Goodborn KDE custom settings, a complete Plasma
+      look and workflow where every setting explains what it does and why.
     </p>
-    <p>Features:</p>
     <ul>
-      <li>One-click system bootstrap (pacman update, yay, flatpak setup)</li>
-      <li>Beautiful package selection grid with install status detection</li>
-      <li>AUR and Flatpak package support</li>
-      <li>System configuration extras (aliases, Hyprland startup, GNOME privacy)</li>
-      <li>Live installation progress with real-time log output</li>
-      <li>Comprehensive deployment summary</li>
+      <li>One password prompt for the whole run, never stored on disk</li>
+      <li>Detects what's already installed or applied and skips it</li>
+      <li>KDE settings applied safely at next login, with automatic backup and undo</li>
+      <li>Live progress with a full log, plus a terminal mode for scripted installs</li>
     </ul>
   </description>
   <launchable type="desktop-id">com.goodborn.ckdeps.desktop</launchable>
-  <url type="homepage">https://github.com.goodborn.ckdeps-deploy</url>
-  <url type="bugtracker">https://github.com.goodborn.ckdeps-deploy/issues</url>
+  <url type="homepage">https://github.com/Goodborn/ckdeps-personal</url>
+  <url type="bugtracker">https://github.com/Goodborn/ckdeps-personal/issues</url>
   <developer_name>Goodborn</developer_name>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.0.0" date="2026-11-27"><description><p>Full redesign; Goodborn KDE custom settings.</p></description></release>
     <release version="1.0.0" date="2026-04-19">
       <description>
         <p>Initial release of CKDEPS</p>

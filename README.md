@@ -6,8 +6,23 @@
 
 ### Your new Arch + KDE PC, set up in one go ✨
 
-<img src="docs/images/app-welcome.png" width="820" alt="CKDEPS welcome screen">
+<img src="docs/images/desktop-after.jpg" width="860" alt="The Goodborn KDE desktop">
 
+</div>
+
+---
+
+## 🪄 Before → After
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/desktop-before.jpg" width="420"><br><b>Fresh install</b></td>
+<td align="center"><img src="docs/images/desktop-after.jpg" width="420"><br><b>After one command ✨</b></td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/images/desktop-launcher.jpg" width="620"><br><b>🚀 Andromeda launcher, centred dock, black-cat kitty</b>
 </div>
 
 ---
@@ -28,7 +43,10 @@ git clone https://github.com/Goodborn/ckdeps-personal && ckdeps-personal/bin/ckd
 
 ---
 
-## 👀 What you'll see
+## 👀 The app
+
+<div align="center"><img src="docs/images/app-welcome.png" width="620"></div>
+<br>
 
 <table>
 <tr>

@@ -63,7 +63,7 @@ git clone https://github.com/Goodborn/ckdeps-personal && ckdeps-personal/bin/ckd
 
 <div align="center">
 
-| 📦 35 apps | 🎨 34 KDE settings | 🛠️ 6 tweaks | 🔐 1 password | ↩️ Undo anytime |
+| 📦 38 apps | 🎨 34 KDE settings | 🛠️ 6 tweaks | 🔐 1 password | ↩️ Undo anytime |
 |:---:|:---:|:---:|:---:|:---:|
 
 </div>

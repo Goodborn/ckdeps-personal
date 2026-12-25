@@ -63,7 +63,7 @@ git clone https://github.com/Goodborn/ckdeps-personal && ckdeps-personal/bin/ckd
 
 <div align="center">
 
-| 📦 35 apps | 🎨 34 KDE settings | 🛠️ 5 tweaks | 🔐 1 password | ↩️ Undo anytime |
+| 📦 35 apps | 🎨 34 KDE settings | 🛠️ 6 tweaks | 🔐 1 password | ↩️ Undo anytime |
 |:---:|:---:|:---:|:---:|:---:|
 
 </div>
@@ -80,6 +80,17 @@ git clone https://github.com/Goodborn/ckdeps-personal && ckdeps-personal/bin/ckd
 | **Meta + B** | Open browser |
 | **Meta + N** | Night light |
 | **Alt + Shift** | Switch keyboard language |
+
+</details>
+
+<details>
+<summary><b>🗂️ Optional: "This PC" page for Dolphin</b></summary>
+
+Every drive with a usage bar, SSDs, hard drives, USB and network apart; Super + E opens it. Six layouts, installed for your user only, one command to undo.
+
+<img src="ckdeps/resources/previews/dolphin-thispc.png" width="640" alt="This PC in Dolphin">
+
+Details and safety notes: **[docs/DOLPHIN-THIS-PC.md](docs/DOLPHIN-THIS-PC.md)**
 
 </details>
 

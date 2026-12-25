@@ -16,7 +16,7 @@ from ..core.tweaks import TWEAKS
 from ..kde.catalog import SETTINGS
 from .widgets import enter, label, shake, spinner
 
-LEVEL_ICON = {"ok": "emblem-ok-symbolic", "warn": "dialog-warning-symbolic", "error": "dialog-error-symbolic"}
+LEVEL_ICON = {"ok": "object-select-symbolic", "warn": "dialog-warning-symbolic", "error": "dialog-error-symbolic"}
 
 
 class WelcomePage(Gtk.ScrolledWindow):
@@ -36,14 +36,18 @@ class WelcomePage(Gtk.ScrolledWindow):
         logo = Gtk.Image(icon_name="com.goodborn.ckdeps", pixel_size=96, halign=Gtk.Align.CENTER)
         logo.add_css_class("hero-logo")
         title = label("Let's set up your PC", ("hero-title",), xalign=0.5)
-        sub = label(f"CKDEPS gets a fresh {system.distro_name()} ready in one go: your apps, "
-                    "handy tweaks and the Goodborn KDE look. Pick what you want and it handles the rest.",
+        kde = system.offer_kde_settings()
+        sub = label(f"CKDEPS gets a fresh {system.distro_name()} ready in one go: your apps"
+                    + (", handy tweaks and the Goodborn KDE look" if kde else " and handy tweaks")
+                    + ". Pick what you want and it handles the rest.",
                     ("hero-sub",), xalign=0.5, wrap=True, justify=Gtk.Justification.CENTER)
 
         tiles = Gtk.Box(spacing=12, homogeneous=True, margin_top=26)
         for icon, num, name in (("system-software-install-symbolic", len(APPS), "apps"),
                                 ("preferences-desktop-theme-symbolic", len(SETTINGS), "KDE settings"),
-                                ("applications-utilities-symbolic", len(TWEAKS), "tweaks")):
+                                ("applications-utilities-symbolic", sum(t.available() for t in TWEAKS), "tweaks")):
+            if name == "KDE settings" and not kde:
+                continue
             t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             t.add_css_class("tile")
             t.append(Gtk.Image(icon_name=icon, pixel_size=22, css_classes=["tile-icon"]))

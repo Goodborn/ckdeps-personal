@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import threading
 
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from ..core import system
+from ..core.tailremote import finish
 from ..core.runner import OK, SKIPPED, FAILED, CANCELLED
 from .widgets import enter, label
 
@@ -26,7 +28,7 @@ class DonePage(Gtk.ScrolledWindow):
         clamp.set_child(self.box)
         self.set_child(clamp)
 
-    def populate(self, tasks, log_path, kde_queued: int, duration: float):
+    def populate(self, tasks, log_path, kde_queued: int, duration: float, tailremote=False):
         self.log_path = log_path
         child = self.box.get_first_child()
         while child:
@@ -38,7 +40,7 @@ class DonePage(Gtk.ScrolledWindow):
         failed = [t for t in tasks if t.status == FAILED]
         stopped = n[CANCELLED] > 0
 
-        icon_name = "dialog-warning-symbolic" if failed or stopped else "emblem-ok-symbolic"
+        icon_name = "dialog-warning-symbolic" if failed or stopped else "object-select-symbolic"
         badge = Gtk.Image(icon_name=icon_name, pixel_size=56, halign=Gtk.Align.CENTER)
         badge.add_css_class("done-badge")
         badge.add_css_class("warn" if failed or stopped else "ok")
@@ -74,6 +76,9 @@ class DonePage(Gtk.ScrolledWindow):
             card.add(row)
             parts.append(card)
 
+        if tailremote:
+            parts.append(self._tailremote_card())
+
         if failed:
             g = Adw.PreferencesGroup(title="What went wrong", margin_top=24,
                                      description="Everything else carried on. The log has the details.")
@@ -105,6 +110,46 @@ class DonePage(Gtk.ScrolledWindow):
             self.box.append(p)
         badge.add_css_class("pop")
         enter(parts, delay=180, step=70)
+
+    def _tailremote_card(self):
+        """Last step for TailRemote: sign in to Tailscale, then copy the link."""
+        card = Adw.PreferencesGroup(margin_top=24)
+        row = Adw.ActionRow(title="TailRemote is installed", subtitle_selectable=True,
+                            subtitle="Sign in to Tailscale to get the link for your phone or another PC.")
+        row.add_prefix(Gtk.Image(icon_name="network-transmit-receive-symbolic", pixel_size=24))
+        btn = Gtk.Button(label="Get my link", valign=Gtk.Align.CENTER)
+        btn.add_css_class("pill")
+        row.add_suffix(btn)
+        card.add(row)
+        found = {}
+
+        def show(text, ready=None):
+            row.set_subtitle(GLib.markup_escape_text(text))
+            if ready is not None:
+                btn.set_sensitive(True)
+                btn.set_label("Copy link" if ready else "Try again")
+            return False
+
+        def work():
+            last = []
+
+            def say(line):
+                last[:] = [line]
+                GLib.idle_add(show, line)
+            address = finish(say)
+            found["link"] = address
+            GLib.idle_add(show, address or (last[0] if last else "That didn't work."), bool(address))
+
+        def clicked(*_):
+            if found.get("link"):
+                btn.get_clipboard().set(found["link"])
+                btn.set_label("Copied")
+                return
+            btn.set_sensitive(False)
+            threading.Thread(target=work, daemon=True).start()
+
+        btn.connect("clicked", clicked)
+        return card
 
     def _logout(self):
         for cmd in (["qdbus6", "org.kde.Shutdown", "/Shutdown", "logout"],

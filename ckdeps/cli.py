@@ -8,6 +8,9 @@
     ckdeps kde capture          save this desktop into the profile (maintainers)
     ckdeps kde backup [--full]  raw tarball of your KDE config (local safety net)
     ckdeps setup [--everything] terminal version of the whole wizard
+    ckdeps thispc install | uninstall | status
+                                optional "This PC" drive page for Dolphin
+    ckdeps tailremote [status]  sign in to Tailscale and show your TailRemote link
 """
 
 from __future__ import annotations
@@ -158,6 +161,9 @@ def kde_apply(args):
         print(RED("Unknown setting id(s): " + ", ".join(unknown)) + "  (see: ckdeps kde list)")
         return 2
     banner("Goodborn KDE settings")
+    if not system.is_kde() and not shutil.which("plasmashell"):
+        print(YELLOW("  KDE Plasma isn't installed here, so there is nothing to apply. Apps work on any desktop: ckdeps"))
+        return 2
     if not system.is_kde():
         print(YELLOW("  Not running inside KDE Plasma — settings will still be queued for the next Plasma login."))
     profile = Profile()
@@ -271,10 +277,13 @@ def setup_main(argv):
     tasks = apps_mod.base_tasks(["update", "base", "aur", "flathub"])
     if not args.no_apps:
         chosen = [a for a in apps_mod.APPS if a.default and not apps_mod.is_installed(a, state)]
+        for a in [a for a in chosen if not apps_mod.is_available(a, state)]:
+            print(DIM(f"  Leaving out {a.name}: nobody packages it any more"))
+            chosen.remove(a)
         tasks += apps_mod.app_tasks(chosen)
     if not args.no_tweaks:
-        tasks += tweak_tasks([t.id for t in TWEAKS if t.default], with_bolt=not args.no_apps)
-    if not args.no_kde:
+        tasks += tweak_tasks([t.id for t in TWEAKS if t.default and t.available()], with_bolt=not args.no_apps)
+    if not args.no_kde and system.offer_kde_settings():
         tasks += kde_tasks([s.id for s in SETTINGS if s.default])
     shared = {"repo": state["repo"]}
     print(DIM(f"  {len(tasks)} steps\n"))
@@ -285,6 +294,8 @@ def setup_main(argv):
     print(GREEN(f"  Done — {sum(t.status == OK for t in tasks)} done, "
                 f"{sum(t.status == SKIPPED for t in tasks)} already in place, ") +
           (RED(f"{len(failed)} failed") if failed else GREEN("0 failed")))
+    if shared.get("tailremote"):
+        print("\n  " + B("TailRemote: ") + "run " + B("ckdeps tailremote") + " to sign in to Tailscale and get your link.")
     offer_logout(shared.get("kde_queued", 0), args.yes)
     return 1 if failed else 0
 
@@ -296,6 +307,12 @@ def main(argv) -> int:
         return kde_main(argv[1:])
     if argv[0] == "setup":
         return setup_main(argv[1:])
+    if argv[0] == "tailremote":
+        from .core import tailremote
+        return tailremote.main(argv[1:])
+    if argv[0] == "thispc":
+        from .core.tweaks import THISPC_SCRIPT
+        return subprocess.call(["bash", str(THISPC_SCRIPT), *(argv[1:] or ["status"])])
     if argv[0] in ("-h", "--help", "help"):
         print(__doc__)
         return 0

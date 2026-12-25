@@ -12,7 +12,7 @@ from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
 from ..core.runner import OK, SKIPPED, FAILED, CANCELLED
 from .widgets import enter, label, spinner, tween
 
-STATUS_ICON = {OK: "emblem-ok-symbolic", SKIPPED: "action-unavailable-symbolic",
+STATUS_ICON = {OK: "object-select-symbolic", SKIPPED: "action-unavailable-symbolic",
                FAILED: "dialog-error-symbolic", CANCELLED: "media-playback-stop-symbolic"}
 MAX_LOG_LINES = 4000
 
@@ -50,7 +50,7 @@ class TaskRow(Gtk.ListBoxRow):
 
     def done(self, task):
         self.remove_css_class("running")
-        self.done_icon.set_from_icon_name(STATUS_ICON.get(task.status, "emblem-ok-symbolic"))
+        self.done_icon.set_from_icon_name(STATUS_ICON.get(task.status, "object-select-symbolic"))
         self.done_icon.add_css_class(f"st-{task.status}")
         self.state.set_visible_child_name("done")
         self.add_css_class(f"row-{task.status}")

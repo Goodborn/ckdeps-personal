@@ -1,0 +1,18 @@
+{
+    "KDE-KIO-Protocols": {
+        "thispc": {
+            "Class": ":local",
+            "Icon": "computer",
+            "input": "none",
+            "output": "filesystem",
+            "listing": ["Name", "Type", "Access"],
+            "reading": false,
+            "writing": false,
+            "deleting": false,
+            "maxInstances": 4,
+            "determineMimetypeFromExtension": false,
+            "X-DocPath": "",
+            "ExtraNames": []
+        }
+    }
+}

@@ -44,7 +44,7 @@ class CKDEPSApp(Adw.Application):
             license_type=Gtk.License.GPL_3_0,
             website="https://github.com/Goodborn/ckdeps-personal",
             issue_url="https://github.com/Goodborn/ckdeps-personal/issues",
-            comments="Gets a fresh Arch-based KDE install ready: apps, tweaks and the Goodborn KDE look.",
+            comments="Gets a fresh Arch-based install ready: apps and tweaks on any desktop, plus the Goodborn look on KDE.",
         )
         about.add_credit_section("Bundled themes and widgets", [
             "Layan — vinceliuice", "Reversal icons — yeyushengfan258", "Flat Remix GTK — daniruiz",

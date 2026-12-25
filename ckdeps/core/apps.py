@@ -7,8 +7,9 @@ import shutil
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
-from . import system
+from . import system, tailremote
 from .runner import Task, OK, SKIPPED, FAILED
 
 
@@ -18,12 +19,15 @@ class App:
     name: str
     description: str
     category: str
-    source: str             # "repo" (pacman, falls back to AUR), "aur", "flatpak"
+    source: str             # "repo" (pacman, falls back to AUR), "aur", "flatpak", "github"
     icon: str               # icon-theme name tried first
     domain: str | None = None
     flatpak_id: str | None = None
     extra: tuple = ()       # extra repo packages installed with it
+    accounts: bool = False  # signs in through the browser and keeps passwords in the desktop's keyring
     default: bool = True
+    install: Callable | None = None     # own installer: run(ctx) -> (status, message)
+    ready: Callable | None = None       # own "already set up" check: ready(state) -> bool
 
     @property
     def key(self) -> str:
@@ -34,12 +38,16 @@ APPS: list[App] = [
     # Internet
     App("zen-browser-bin", "Zen Browser", "Calm, privacy-focused Firefox-based browser", "Internet", "repo", "zen-browser", "zen-browser.app"),
     App("brave-origin-bin", "Brave", "Chromium-based browser with built-in ad blocking", "Internet", "repo", "brave-browser", "brave.com"),
-    App("betterbird", "Betterbird", "Thunderbird with extra fixes and features", "Internet", "repo", "betterbird", "betterbird.eu"),
+    App("betterbird-bin", "Betterbird", "Thunderbird with extra fixes and features", "Internet", "repo", "betterbird", "betterbird.eu"),
+    App("flectar-mail-bin", "Flectar Mail", "Fast, lightweight mail app with calendar and contacts (beta)", "Internet", "aur", "com.flectar.mail", "flectar.com", accounts=True),
     App("qbittorrent", "qBittorrent", "Open-source BitTorrent client", "Internet", "repo", "qbittorrent", "qbittorrent.org"),
     App("localsend", "LocalSend", "AirDrop-style file sharing with phones and PCs on your network", "Internet", "aur", "localsend", "localsend.org"),
+    App("filen-desktop-bin", "Filen", "Encrypted cloud storage that syncs your folders", "Internet", "aur", "filen-desktop", "filen.io", extra=("fuse3",)),
     App("proton-vpn", "Proton VPN", "Secure, no-logs VPN", "Internet", "flatpak", "com.protonvpn.www", "protonvpn.com", "com.protonvpn.www"),
     App("discord", "Discord", "Voice, video and text chat", "Internet", "flatpak", "com.discordapp.Discord", "discord.com", "com.discordapp.Discord"),
     App("anydesk", "AnyDesk", "Remote desktop access", "Internet", "flatpak", "com.anydesk.Anydesk", "anydesk.com", "com.anydesk.Anydesk"),
+    App("tailremote", "TailRemote", "See and control this PC from any browser over Tailscale. Sets up everything it needs", "Internet", "github", "tailremote", "github.com",
+        install=tailremote.install, ready=tailremote.is_ready),
     # Media
     App("obs-studio", "OBS Studio", "Recording and live streaming", "Media", "repo", "com.obsproject.Studio", "obsproject.com"),
     App("gpu-screen-recorder", "GPU Screen Recorder", "ShadowPlay-style instant replay with almost no overhead", "Media", "repo", "gpu-screen-recorder", "git.dec05eba.com"),
@@ -81,17 +89,28 @@ APP_CATEGORIES = ["Internet", "Media", "Productivity", "Development", "Gaming", 
 # ── status ───────────────────────────────────────────────────────────
 
 def scan() -> dict:
-    """Snapshot of what's installed/available, gathered with 4 calls total."""
+    """Snapshot of what's installed/available, one call per source."""
+    repo = system.repo_packages()
     return {
         "installed": system.installed_packages(),
-        "repo": system.repo_packages(),
+        "repo": repo,
+        "aur": system.aur_packages([a.id for a in APPS if a.source in ("repo", "aur") and a.id not in repo]),
         "flatpaks": system.installed_flatpaks(),
         "flathub": system.has_flathub(),
         "aur_helper": system.aur_helper(),
     }
 
 
+def is_available(app: App, state: dict) -> bool:
+    """False only when we know for sure that nobody packages it any more."""
+    if app.source not in ("repo", "aur") or state.get("aur") is None or not state["repo"]:
+        return True
+    return app.id in state["repo"] or app.id in state["aur"]
+
+
 def is_installed(app: App, state: dict) -> bool:
+    if app.ready:
+        return app.ready(state)
     if app.source == "flatpak":
         return app.flatpak_id in state["flatpaks"]
     return app.id in state["installed"]
@@ -101,6 +120,7 @@ def is_installed(app: App, state: dict) -> bool:
 
 def _update(ctx):
     code, _ = ctx.run(["pacman", "-Syu", "--noconfirm"], sudo=True)
+    ctx.shared["repo"] = system.repo_packages()     # a brand-new install has no package lists before this
     return (OK, "System is up to date") if code == 0 else (FAILED, "pacman -Syu failed — see log")
 
 
@@ -146,7 +166,7 @@ BASE_STEPS = [
     ("update", "Update the system", "Full pacman -Syu so new packages match the rest of the system", "software-update-available-symbolic", _update, 4.0),
     ("base", "Base tools", "git, base-devel and flatpak — needed to build and install everything else", "applications-engineering-symbolic", _base, 1.5),
     ("aur", "AUR helper", "yay (or paru) for community packages; uses the repo build when one exists", "system-software-install-symbolic", _aur_helper, 2.0),
-    ("flathub", "Flathub", "The main Flatpak app store", "flatpak-symbolic", _flathub, 0.5),
+    ("flathub", "Flathub", "The main Flatpak app store", "folder-download-symbolic", _flathub, 0.5),
 ]
 
 
@@ -157,7 +177,25 @@ def base_tasks(selected: list[str]) -> list[Task]:
 
 # ── app installs ─────────────────────────────────────────────────────
 
+def _account_support(ctx) -> bool:
+    """KDE and GNOME come with a keyring and a portal that opens the browser; bare Hyprland, Sway or Niri often don't."""
+    need = []
+    code, _ = ctx.run(["pacman", "-T", "org.freedesktop.secrets"])
+    if code != 0:
+        need.append("gnome-keyring")
+    portals = Path("/usr/share/xdg-desktop-portal/portals").glob("*.portal")
+    if not any("impl.portal.AppChooser" in p.read_text(errors="replace") for p in portals):
+        need += ["xdg-desktop-portal", "xdg-desktop-portal-gtk"]
+    if not need:
+        return True
+    code, _ = ctx.run(["pacman", "-S", "--needed", "--noconfirm", *need], sudo=True)
+    return code == 0
+
+
 def _install_app(app: App):
+    if app.install:
+        return app.install
+
     def run(ctx):
         state = ctx.shared.setdefault("state", {})
         if app.source == "flatpak":
@@ -184,10 +222,12 @@ def _install_app(app: App):
             if code == 0 and app.extra:
                 ctx.run(["pacman", "-S", "--needed", "--noconfirm", *app.extra], sudo=True)
             where = "AUR"
+        if code == 0 and app.accounts and not _account_support(ctx):
+            return FAILED, "Installed, but the keyring and portal it needs to sign in could not be installed"
         return (OK, f"Installed from the {where}") if code == 0 else (FAILED, "Install failed — see log")
     return run
 
 
 def app_tasks(apps: list[App]) -> list[Task]:
     return [Task(f"app:{a.key}", a.name, "Apps", _install_app(a), subtitle=a.description,
-                 icon=a.icon, weight=2.5 if a.source != "repo" else 1.5) for a in apps]
+                 icon=a.icon, weight=1.5 if a.source == "repo" else 2.5) for a in apps]

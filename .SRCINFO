@@ -1,5 +1,5 @@
 pkgbase = ckdeps
-	pkgdesc = Set up a fresh Arch-based KDE install: apps, tweaks and the Goodborn KDE look
+	pkgdesc = Set up a fresh Arch-based install: apps, tweaks and the Goodborn KDE look
 	pkgver = 2.0.0
 	pkgrel = 1
 	url = https://github.com/Goodborn/ckdeps-personal

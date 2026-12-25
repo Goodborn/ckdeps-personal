@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import system
+from . import firewall, system
 from .runner import Task, OK, SKIPPED, FAILED
 
 HOME = Path.home()
@@ -165,6 +166,7 @@ class Tweak:
     run: Callable
     default: bool = True
     preview: str = ""
+    available: Callable[[], bool] = lambda: True    # hidden on PCs where it can't work
 
 
 # ── implementations ──
@@ -173,12 +175,24 @@ def _aliases_done():
     return ALIASES.exists()
 
 
+def _need_fish(ctx) -> str | None:
+    """Install fish if it's missing. Your login shell stays what it is."""
+    if shutil.which("fish"):
+        return None
+    code, _ = ctx.run(["pacman", "-S", "--needed", "--noconfirm", "fish"], sudo=True)
+    return None if code == 0 else "Could not install the fish shell"
+
+
 def _aliases(ctx):
     if ALIASES.exists():
         return SKIPPED, "~/CustomScripts/aliases.fish already exists (left untouched)"
+    problem = _need_fish(ctx)
+    if problem:
+        return FAILED, problem
     ALIASES.parent.mkdir(parents=True, exist_ok=True)
     ALIASES.write_text(ALIASES_FISH)
-    if FISH_CONFIG.exists() and "aliases.fish" not in FISH_CONFIG.read_text():
+    if not FISH_CONFIG.exists() or "aliases.fish" not in FISH_CONFIG.read_text():
+        FISH_CONFIG.parent.mkdir(parents=True, exist_ok=True)
         with open(FISH_CONFIG, "a") as f:
             f.write("\n# CKDEPS aliases\ntest -f ~/CustomScripts/aliases.fish; and source ~/CustomScripts/aliases.fish\n")
     ctx.say(f"wrote {ALIASES}")
@@ -196,6 +210,9 @@ def _fish_done():
 def _fish(ctx):
     if _fish_done():
         return SKIPPED, "config.fish already has all of this"
+    problem = _need_fish(ctx)
+    if problem:
+        return FAILED, problem
     FISH_CONFIG.parent.mkdir(parents=True, exist_ok=True)
     if FISH_CONFIG.exists():
         shutil.copy2(FISH_CONFIG, FISH_CONFIG.with_suffix(".fish.bak"))
@@ -205,6 +222,8 @@ def _fish(ctx):
         pkgs = [t for t in missing if t in ctx.shared["repo"]]
         if pkgs:
             ctx.run(["pacman", "-S", "--needed", "--noconfirm", *pkgs], sudo=True)
+    if "fish" not in os.environ.get("SHELL", ""):
+        return OK, "Ready: type fish to use it (your default shell is unchanged)"
     return OK, "config.fish written (old one saved as config.fish.bak)"
 
 
@@ -220,6 +239,10 @@ def _gtk_recent_done():
 def _gtk_recent(ctx):
     if _gtk_recent_done():
         return SKIPPED, "Already off"
+    # Bare installs lack the list of GTK settings, or the place they're saved.
+    missing = [p for p in ("gsettings-desktop-schemas", "dconf") if p not in system.installed_packages()]
+    if missing:
+        ctx.run(["pacman", "-S", "--needed", "--noconfirm", *missing], sudo=True)
     code, _ = ctx.run(["gsettings", "set", "org.gnome.desktop.privacy", "remember-recent-files", "false"])
     return (OK, "GTK recent files off") if code == 0 else (FAILED, "gsettings failed")
 
@@ -259,31 +282,63 @@ def _lan_subnet():
 
 
 def _ufw_done():
-    if not shutil.which("ufw"):
+    if firewall.kind() is None:
         return False
+    cmd = ["ufw", "status"] if firewall.kind() == "ufw" else ["firewall-cmd", "--list-all"]
     try:
-        out = subprocess.run(["sudo", "-n", "ufw", "status"], capture_output=True, text=True, timeout=5).stdout
+        out = subprocess.run(["sudo", "-n", *cmd], capture_output=True, text=True, timeout=5).stdout
         return "53317" in out
     except Exception:
         return False
 
 
 def _ufw(ctx):
-    if not shutil.which("ufw"):
-        return SKIPPED, "ufw not installed — nothing to open"
+    if firewall.kind() is None:
+        return SKIPPED, "No firewall installed, nothing to open"
     subnet = _lan_subnet()
     if not subnet:
         return FAILED, "Could not detect your local network"
-    _, status = ctx.run(["ufw", "status"], sudo=True)
-    added = 0
-    for proto in ("tcp", "udp"):
-        if f"53317/{proto}" in status:
-            continue
-        code, _ = ctx.run(["ufw", "allow", "from", subnet, "to", "any", "port", "53317", "proto", proto], sudo=True)
+    _, status = ctx.run(["ufw", "status"] if firewall.kind() == "ufw" else ["firewall-cmd", "--list-all"], sudo=True)
+    if "53317" in status:
+        return SKIPPED, "Rules already present"
+    if not firewall.allow_from_subnet(ctx, subnet, "53317"):
+        return FAILED, "Could not add firewall rule"
+    return OK, f"LocalSend allowed from {subnet}"
+
+
+# ── optional: "This PC" drive page for Dolphin ──
+
+THISPC_DIR = Path(__file__).resolve().parent.parent / "extras" / "dolphin_thispc"
+THISPC_SCRIPT = THISPC_DIR / "thispc.sh"
+THISPC_PREVIEW = Path(__file__).resolve().parent.parent / "resources" / "previews" / "dolphin-thispc.png"
+
+
+def _thispc_done():
+    try:
+        return subprocess.run(["bash", str(THISPC_SCRIPT), "check"], capture_output=True, timeout=30).returncode == 0
+    except Exception:
+        return False
+
+
+def _thispc(ctx):
+    if not Path("/usr/bin/dolphin").exists():
+        return SKIPPED, "Dolphin is not installed"
+    if _thispc_done():
+        return SKIPPED, "Already installed for this Dolphin version"
+    # Only the build tools that are missing (asks for your password once).
+    tools = {"git": "git", "cmake": "cmake", "ninja": "ninja", "c++": "base-devel"}
+    pkgs = sorted({pkg for tool, pkg in tools.items() if not shutil.which(tool)})
+    if not Path("/usr/share/ECM/cmake/ECMConfig.cmake").exists():
+        pkgs.append("extra-cmake-modules")
+    if pkgs and shutil.which("pacman"):
+        code, _ = ctx.run(["pacman", "-S", "--needed", "--noconfirm", *pkgs], sudo=True)
         if code != 0:
-            return FAILED, "Could not add firewall rule"
-        added += 1
-    return (OK, f"LocalSend allowed from {subnet}") if added else (SKIPPED, "Rules already present")
+            return FAILED, "Could not install the build tools: " + ", ".join(pkgs)
+    code, out = ctx.run(["bash", str(THISPC_SCRIPT), "install"])
+    if code == 0:
+        return OK, "Installed: reopen Dolphin or press Super+E"
+    errors = [line[len("ERROR: "):] for line in out.splitlines() if line.startswith("ERROR: ")]
+    return FAILED, (errors[-1] if errors else "Install failed") + " Nothing was changed."
 
 
 TWEAKS: list[Tweak] = [
@@ -304,9 +359,16 @@ TWEAKS: list[Tweak] = [
           "Best for desktops: maximum clocks, no throttling for games and builds. Skip this on laptops.",
           "power-profile-performance-symbolic", _perf_done, _perf, default=False),
     Tweak("localsend_ufw", "LocalSend firewall rule",
-          "Opens port 53317 for your local network only, if the ufw firewall is installed.",
-          "LocalSend can't find or receive from other devices while ufw blocks it.",
+          "Opens port 53317 for your local network only, if a firewall (ufw or firewalld) is installed.",
+          "LocalSend can't find or receive from other devices while the firewall blocks it.",
           "network-transmit-receive-symbolic", _ufw_done, _ufw),
+    Tweak("dolphin_thispc", "Dolphin: This PC drive page",
+          "A Windows-style \"This PC\" page in Dolphin: every drive with a usage bar, SSDs, hard drives, USB and network apart. Super+E opens it.",
+          "Built for your exact Dolphin version and installed in your home folder only, never system-wide. It is tested before it "
+          "switches over; if anything fails, nothing changes. Six layouts, switched with the view settings button. "
+          "Undo with: ckdeps thispc uninstall",
+          "drive-harddisk-symbolic", _thispc_done, _thispc, default=False, preview=str(THISPC_PREVIEW),
+          available=lambda: Path("/usr/bin/dolphin").exists()),
 ]
 
 
@@ -320,7 +382,8 @@ def _java_for_bolt(ctx):
 
 
 def tweak_tasks(ids: list[str], with_bolt: bool) -> list[Task]:
-    tasks = [Task(f"tweak:{t.id}", t.title, "Tweaks", t.run, subtitle=t.tldr, icon=t.icon, weight=0.5)
+    tasks = [Task(f"tweak:{t.id}", t.title, "Tweaks", t.run, subtitle=t.tldr, icon=t.icon,
+                  weight=8 if t.id == "dolphin_thispc" else 0.5)
              for t in TWEAKS if t.id in ids]
     if with_bolt:
         tasks.append(Task("tweak:bolt_java", "Java for Bolt Launcher", "Tweaks", _java_for_bolt,

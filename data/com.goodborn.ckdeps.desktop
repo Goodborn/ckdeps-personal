@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=CKDEPS
-Comment=Set up a fresh Arch-based KDE install: apps, tweaks and the Goodborn KDE look
+Comment=Set up a fresh Arch-based install: apps, tweaks and the Goodborn KDE look
 Exec=ckdeps
 Icon=com.goodborn.ckdeps
 Terminal=false

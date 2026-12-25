@@ -140,7 +140,8 @@ class MainWindow(Adw.ApplicationWindow):
         return False
 
     def _show_done(self, tasks, log_path, duration):
-        self.done.populate(tasks, log_path, self.shared.get("kde_queued", 0), duration)
+        self.done.populate(tasks, log_path, self.shared.get("kde_queued", 0), duration,
+                           tailremote=self.shared.get("tailremote", False))
         self.go("done")
         return False
 

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import socket
 import subprocess
+import urllib.parse
+import urllib.request
 from functools import lru_cache
 from pathlib import Path
 
@@ -47,6 +50,18 @@ def desktop() -> str:
 
 def is_kde() -> bool:
     return "KDE" in desktop().upper() or os.environ.get("KDE_FULL_SESSION") == "true"
+
+
+def offer_kde_settings() -> bool:
+    """The Plasma look is for KDE users only. Without a desktop (a text console
+    or SSH) it counts if Plasma is installed."""
+    return is_kde() or (not desktop() and shutil.which("plasmashell") is not None)
+
+
+def desktop_name() -> str:
+    """'Hyprland', 'GNOME', 'niri'… for showing to people."""
+    parts = [p for p in desktop().split(":") if p]
+    return parts[-1] if parts else ""
 
 
 def plasma_version() -> str:
@@ -116,6 +131,20 @@ def repo_packages() -> set[str]:
         return set()
 
 
+def aur_packages(names: list[str]) -> set[str] | None:
+    """Which of these the AUR has, or None if it can't be asked right now."""
+    if not names:
+        return set()
+    query = urllib.parse.urlencode([("arg[]", n) for n in names])
+    try:
+        req = urllib.request.Request("https://aur.archlinux.org/rpc/v5/info?" + query, headers={"User-Agent": "ckdeps"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = json.load(r)
+        return {p["Name"] for p in data["results"]} if data.get("type") == "multiinfo" else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def installed_flatpaks() -> set[str]:
     if not shutil.which("flatpak"):
         return set()
@@ -149,9 +178,13 @@ def preflight() -> list[tuple[str, str, str]]:
     if is_kde():
         v = plasma_version()
         checks.append(("ok", "KDE Plasma session", f"Plasma {v}" if v else "Running inside Plasma"))
+    elif offer_kde_settings():
+        checks.append(("warn", "Plasma is installed but not running",
+                       "Apps install fine; the Goodborn KDE settings switch on at your next Plasma login."))
     else:
-        checks.append(("warn", "Not running KDE Plasma",
-                       "Apps install fine; the Goodborn KDE settings only make sense on Plasma 6."))
+        name = desktop_name()
+        checks.append(("ok", f"{name} desktop" if name else "No desktop running",
+                       "All apps work here. The KDE settings are left out, they're only for KDE Plasma."))
     if has_network():
         checks.append(("ok", "Internet connection", "Package mirrors are reachable"))
     else:

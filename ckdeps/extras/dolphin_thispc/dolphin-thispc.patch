@@ -1,0 +1,2848 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 319c551..7658f29 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -298,6 +298,8 @@ target_sources(dolphinstatic PRIVATE
+     dolphintabbar.cpp
+     dolphinpackageinstaller.cpp
+     dolphinplacesmodelsingleton.cpp
++    thispc/thispcview.cpp
++    thispc/thispc.qrc
+     dolphinrecenttabsmenu.cpp
+     dolphintabpage.cpp
+     dolphintabwidget.cpp
+@@ -485,6 +487,7 @@ target_sources(dolphinstatic PRIVATE
+ 
+ target_link_libraries(dolphinstatic
+     dolphinprivate
++    KF6::Solid
+     KF6::CoreAddons
+     KF6::GuiAddons
+     KF6::KCMUtils
+diff --git a/src/dolphinviewcontainer.cpp b/src/dolphinviewcontainer.cpp
+index 2834d28..abc64ff 100644
+--- a/src/dolphinviewcontainer.cpp
++++ b/src/dolphinviewcontainer.cpp
+@@ -21,6 +21,7 @@
+ #include "search/bar.h"
+ #include "selectionmode/topbar.h"
+ #include "statusbar/dolphinstatusbar.h"
++#include "thispc/thispcview.h"
+ 
+ #include <KActionCollection>
+ #include <KApplicationTrader>
+@@ -215,6 +216,41 @@ DolphinViewContainer::DolphinViewContainer(const QUrl &url, QWidget *parent)
+     // Update the view with the current state of the filter bar (from the state config)
+     m_view->setFilterMode(m_filterBar->filterMode());
+     m_view->setFilterCaseSensitive(m_filterBar->isCaseSensitive());
++
++    static bool thisPcPlaceChecked = false;
++    if (!thisPcPlaceChecked) {
++        thisPcPlaceChecked = true;
++        ThisPcView::ensurePlaceExists();
++    }
++    connect(m_view, &DolphinView::urlChanged, this, &DolphinViewContainer::updateThisPcView);
++    updateThisPcView(url);
++}
++
++void DolphinViewContainer::updateThisPcView(const QUrl &url)
++{
++    const bool show = ThisPcView::isThisPcUrl(url);
++    if (show && !m_thisPcView) {
++        m_thisPcView = new ThisPcView(this);
++        m_topLayout->addWidget(m_thisPcView, positionFor.view, 0);
++        connect(m_thisPcView, &ThisPcView::urlActivated, this, &DolphinViewContainer::setUrl);
++        connect(m_thisPcView, &ThisPcView::tabRequested, this, &DolphinViewContainer::tabRequested);
++        connect(m_thisPcView, &ThisPcView::activeTabRequested, this, &DolphinViewContainer::activeTabRequested);
++        connect(m_thisPcView, &ThisPcView::activated, this, &DolphinViewContainer::activate);
++        connect(m_thisPcView, &ThisPcView::errorMessage, this, [this](const QString &message) {
++            showMessage(message, KMessageWidget::Error);
++        });
++    }
++    if (!m_thisPcView) {
++        return;
++    }
++    const bool hadFocus = m_view->hasFocus() || m_view->isAncestorOf(QApplication::focusWidget());
++    // Lets the view-mode button switch This PC's layout instead of the folder view mode.
++    m_view->setProperty("thisPcPage", show ? QVariant::fromValue<QObject *>(m_thisPcView) : QVariant());
++    m_thisPcView->setVisible(show);
++    m_view->setVisible(!show);
++    if (show && hadFocus) {
++        m_thisPcView->setFocus();
++    }
+ }
+ 
+ DolphinViewContainer::~DolphinViewContainer() = default;
+@@ -986,6 +1022,10 @@ void DolphinViewContainer::redirect(const QUrl &oldUrl, const QUrl &newUrl)
+ 
+ void DolphinViewContainer::requestFocus()
+ {
++    if (m_thisPcView && m_thisPcView->isVisible()) {
++        m_thisPcView->setFocus();
++        return;
++    }
+     m_view->setFocus();
+ }
+ 
+diff --git a/src/dolphinviewcontainer.h b/src/dolphinviewcontainer.h
+index 6a5bfb4..ad8a181 100644
+--- a/src/dolphinviewcontainer.h
++++ b/src/dolphinviewcontainer.h
+@@ -36,6 +36,7 @@ namespace Search
+ class Bar;
+ }
+ class DolphinStatusBar;
++class ThisPcView;
+ class KFileItemList;
+ namespace SelectionMode
+ {
+@@ -486,6 +487,9 @@ protected:
+     bool eventFilter(QObject *object, QEvent *event) override;
+ 
+ private:
++    /** Shows the drive grid instead of the item view for thispc:/ */
++    void updateThisPcView(const QUrl &url);
++
+     QGridLayout *m_topLayout;
+ 
+     /**
+@@ -527,6 +531,7 @@ private:
+     SelectionMode::BottomBar *m_selectionModeBottomBar;
+ 
+     DolphinStatusBar *m_statusBar;
++    ThisPcView *m_thisPcView = nullptr;
+     QTimer *m_statusBarTimer; // Triggers a delayed update
+     QElapsedTimer m_statusBarTimestamp; // Time in ms since last update
+     bool m_grabFocusOnUrlChange;
+diff --git a/src/main.cpp b/src/main.cpp
+index 3c89f98..110d0ce 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -19,6 +19,9 @@
+ #endif
+ 
+ #include <KAboutData>
++#include <KConfigGroup>
++#include <KProtocolInfo>
++#include <KSharedConfig>
+ #include <KConfigGui>
+ #include <KCrash>
+ #include <KDBusService>
+@@ -34,6 +37,8 @@
+ 
+ #include <QApplication>
+ #include <QCommandLineParser>
++#include <QDir>
++#include <QFileInfo>
+ #include <QDBusConnection>
+ #include <QDBusConnectionInterface>
+ #include <QSessionManager>
+@@ -73,6 +78,16 @@ int main(int argc, char **argv)
+     KIconTheme::initTheme();
+ 
+     QApplication app(argc, argv);
++
++    // This PC: when installed outside the system prefix, find our own plugins
++    // (the thispc:/ worker, dolphinpart, settings pages) next to the binary, so
++    // it works however Dolphin is started (launcher, session restore, D-Bus).
++    {
++        const QString ownPlugins = QDir::cleanPath(QCoreApplication::applicationDirPath() + QStringLiteral("/../lib/plugins"));
++        if (QFileInfo::exists(ownPlugins + QStringLiteral("/kf6/kio"))) {
++            QCoreApplication::addLibraryPath(ownPlugins);
++        }
++    }
+     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("org.kde.dolphin"), app.windowIcon()));
+ 
+ #if HAVE_STYLE_MANAGER
+@@ -207,8 +222,13 @@ int main(int argc, char **argv)
+     }
+ 
+     if (!startedWithURLs) {
+-        // We need at least one URL to open Dolphin
+-        urls.append(Dolphin::homeUrl());
++        // We need at least one URL to open Dolphin.
++        // This PC: a plain launch (Meta+E, menu, taskbar) opens on This PC, like
++        // Windows. [ThisPc] OpenOnStartup=false in dolphinrc brings back Home.
++        const QUrl thisPc(QStringLiteral("thispc:/"));
++        const bool openThisPc = KConfigGroup(KSharedConfig::openConfig(), QStringLiteral("ThisPc")).readEntry("OpenOnStartup", true)
++            && KProtocolInfo::isKnownProtocol(thisPc);
++        urls.append(openThisPc ? thisPc : Dolphin::homeUrl());
+     }
+ 
+     if (splitView && urls.size() < 2) {
+diff --git a/src/thispc/icons/LICENSE-tabler-icons.txt b/src/thispc/icons/LICENSE-tabler-icons.txt
+new file mode 100644
+index 0000000..974db1a
+--- /dev/null
++++ b/src/thispc/icons/LICENSE-tabler-icons.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2020-2024 Paweł Kuna
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/src/thispc/icons/bolt.svg b/src/thispc/icons/bolt.svg
+new file mode 100644
+index 0000000..16a972f
+--- /dev/null
++++ b/src/thispc/icons/bolt.svg
+@@ -0,0 +1,15 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-bolt"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/brand-windows.svg b/src/thispc/icons/brand-windows.svg
+new file mode 100644
+index 0000000..dbaa0ae
+--- /dev/null
++++ b/src/thispc/icons/brand-windows.svg
+@@ -0,0 +1,17 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-windows"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M17.8 20l-12 -1.5c-1 -.1 -1.8 -.9 -1.8 -1.9v-9.2c0 -1 .8 -1.8 1.8 -1.9l12 -1.5c1.2 -.1 2.2 .8 2.2 1.9v12.1c0 1.2 -1.1 2.1 -2.2 1.9z" />
++  <path d="M12 5l0 14" />
++  <path d="M4 12l16 0" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/cpu-2.svg b/src/thispc/icons/cpu-2.svg
+new file mode 100644
+index 0000000..17d13e4
+--- /dev/null
++++ b/src/thispc/icons/cpu-2.svg
+@@ -0,0 +1,24 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-cpu-2"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" />
++  <path d="M8 10v-2h2m6 6v2h-2m-4 0h-2v-2m8 -4v-2h-2" />
++  <path d="M3 10h2" />
++  <path d="M3 14h2" />
++  <path d="M10 3v2" />
++  <path d="M14 3v2" />
++  <path d="M21 10h-2" />
++  <path d="M21 14h-2" />
++  <path d="M14 21v-2" />
++  <path d="M10 21v-2" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/database.svg b/src/thispc/icons/database.svg
+new file mode 100644
+index 0000000..a4e90b5
+--- /dev/null
++++ b/src/thispc/icons/database.svg
+@@ -0,0 +1,17 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-database"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" />
++  <path d="M4 6v6a8 3 0 0 0 16 0v-6" />
++  <path d="M4 12v6a8 3 0 0 0 16 0v-6" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/device-desktop.svg b/src/thispc/icons/device-desktop.svg
+new file mode 100644
+index 0000000..081962b
+--- /dev/null
++++ b/src/thispc/icons/device-desktop.svg
+@@ -0,0 +1,18 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-device-desktop"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z" />
++  <path d="M7 20h10" />
++  <path d="M9 16v4" />
++  <path d="M15 16v4" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/device-sd-card.svg b/src/thispc/icons/device-sd-card.svg
+new file mode 100644
+index 0000000..ac258c4
+--- /dev/null
++++ b/src/thispc/icons/device-sd-card.svg
+@@ -0,0 +1,18 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-device-sd-card"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M7 21h10a2 2 0 0 0 2 -2v-14a2 2 0 0 0 -2 -2h-6.172a2 2 0 0 0 -1.414 .586l-3.828 3.828a2 2 0 0 0 -.586 1.414v10.172a2 2 0 0 0 2 2z" />
++  <path d="M13 6v2" />
++  <path d="M16 6v2" />
++  <path d="M10 7v1" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/disc.svg b/src/thispc/icons/disc.svg
+new file mode 100644
+index 0000000..8927d75
+--- /dev/null
++++ b/src/thispc/icons/disc.svg
+@@ -0,0 +1,18 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-disc"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
++  <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
++  <path d="M7 12a5 5 0 0 1 5 -5" />
++  <path d="M12 17a5 5 0 0 0 5 -5" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/lock.svg b/src/thispc/icons/lock.svg
+new file mode 100644
+index 0000000..27f40ac
+--- /dev/null
++++ b/src/thispc/icons/lock.svg
+@@ -0,0 +1,17 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-lock"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" />
++  <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" />
++  <path d="M8 11v-4a4 4 0 1 1 8 0v4" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/network.svg b/src/thispc/icons/network.svg
+new file mode 100644
+index 0000000..bb4b31f
+--- /dev/null
++++ b/src/thispc/icons/network.svg
+@@ -0,0 +1,22 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-network"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0" />
++  <path d="M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6" />
++  <path d="M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6" />
++  <path d="M6 9h12" />
++  <path d="M3 20h7" />
++  <path d="M14 20h7" />
++  <path d="M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
++  <path d="M12 15v3" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/plug-connected-x.svg b/src/thispc/icons/plug-connected-x.svg
+new file mode 100644
+index 0000000..c41db10
+--- /dev/null
++++ b/src/thispc/icons/plug-connected-x.svg
+@@ -0,0 +1,22 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-plug-connected-x"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M20 16l-4 4" />
++  <path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z" />
++  <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z" />
++  <path d="M3 21l2.5 -2.5" />
++  <path d="M18.5 5.5l2.5 -2.5" />
++  <path d="M10 11l-2 2" />
++  <path d="M13 14l-2 2" />
++  <path d="M16 16l4 4" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/server-2.svg b/src/thispc/icons/server-2.svg
+new file mode 100644
+index 0000000..5e1e985
+--- /dev/null
++++ b/src/thispc/icons/server-2.svg
+@@ -0,0 +1,20 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-server-2"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
++  <path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
++  <path d="M7 8l0 .01" />
++  <path d="M7 16l0 .01" />
++  <path d="M11 8h6" />
++  <path d="M11 16h6" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/icons/usb.svg b/src/thispc/icons/usb.svg
+new file mode 100644
+index 0000000..b6c29e5
+--- /dev/null
++++ b/src/thispc/icons/usb.svg
+@@ -0,0 +1,21 @@
++<svg
++  xmlns="http://www.w3.org/2000/svg"
++  width="24"
++  height="24"
++  viewBox="0 0 24 24"
++  fill="none"
++  stroke="currentColor"
++  stroke-width="2"
++  stroke-linecap="round"
++  stroke-linejoin="round"
++  class="icon icon-tabler icons-tabler-outline icon-tabler-usb"
++>
++  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
++  <path d="M12 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
++  <path d="M12 17v-11.5" />
++  <path d="M7 10v3l5 3" />
++  <path d="M12 14.5l5 -2v-2.5" />
++  <path d="M16 10h2v-2h-2z" />
++  <path d="M7 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
++  <path d="M10 5.5h4l-2 -2.5z" />
++</svg>
+\ No newline at end of file
+diff --git a/src/thispc/thispc.qrc b/src/thispc/thispc.qrc
+new file mode 100644
+index 0000000..2bdb70b
+--- /dev/null
++++ b/src/thispc/thispc.qrc
+@@ -0,0 +1,17 @@
++<!DOCTYPE RCC>
++<RCC version="1.0">
++<qresource prefix="/thispc">
++    <file>icons/device-desktop.svg</file>
++    <file>icons/database.svg</file>
++    <file>icons/bolt.svg</file>
++    <file>icons/brand-windows.svg</file>
++    <file>icons/usb.svg</file>
++    <file>icons/disc.svg</file>
++    <file>icons/network.svg</file>
++    <file>icons/server-2.svg</file>
++    <file>icons/plug-connected-x.svg</file>
++    <file>icons/lock.svg</file>
++    <file>icons/device-sd-card.svg</file>
++    <file>icons/cpu-2.svg</file>
++</qresource>
++</RCC>
+diff --git a/src/thispc/thispcview.cpp b/src/thispc/thispcview.cpp
+new file mode 100644
+index 0000000..4c5b511
+--- /dev/null
++++ b/src/thispc/thispcview.cpp
+@@ -0,0 +1,2132 @@
++/*
++ * SPDX-FileCopyrightText: 2026 Dolphin "This PC" contributors
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "thispcview.h"
++
++#include "dolphinplacesmodelsingleton.h"
++
++#include <KColorScheme>
++#include <KConfigGroup>
++#include <KFilePlacesModel>
++#include <KFormat>
++#include <KIO/FileSystemFreeSpaceJob>
++#include <KIO/Global>
++#include <KLocalizedString>
++#include <KPropertiesDialog>
++#include <KActionCollection>
++#include <KSharedConfig>
++#include <KXmlGuiWindow>
++
++#include <Solid/Block>
++#include <Solid/Device>
++#include <Solid/NetworkShare>
++#include <Solid/OpticalDisc>
++#include <Solid/StorageAccess>
++#include <Solid/StorageDrive>
++#include <Solid/StorageVolume>
++
++#include <QApplication>
++#include <QCoreApplication>
++#include <QBuffer>
++#include <QContextMenuEvent>
++#include <QDir>
++#include <QFile>
++#include <QFontDatabase>
++#include <QWidgetAction>
++#include <QFileInfo>
++#include <QFontInfo>
++#include <QImageReader>
++#include <QPixmapCache>
++#include <QPointer>
++#include <QVariantAnimation>
++#include <QIcon>
++#include <QLabel>
++#include <QMenu>
++#include <QMouseEvent>
++#include <QPainter>
++#include <QPainterPath>
++#include <QStyle>
++#include <QStyleOptionViewItem>
++#include <QTimer>
++#include <QHBoxLayout>
++#include <QVBoxLayout>
++
++#include <functional>
++
++
++// ---------------------------------------------------------------------------
++// Look: each drive is a soft rounded card — a tinted icon chip, the name with
++// the usage percentage on the right, a slim pill bar and "X free of Y".
++// Unmounted drives are dimmed. Everything scales with the UI font (13 px base)
++// and follows the system "animations" setting.
++// ---------------------------------------------------------------------------
++namespace ThisPcStyle
++{
++const QColor blue(0x3d, 0xae, 0xe9);
++const QColor red(0xda, 0x44, 0x53);
++const QColor orange(0xf6, 0x74, 0x00);
++const QColor yellow(0xfd, 0xbc, 0x4b);
++
++QColor mix(const QColor &a, const QColor &b, qreal t)
++{
++    return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * t, a.greenF() + (b.greenF() - a.greenF()) * t, a.blueF() + (b.blueF() - a.blueF()) * t);
++}
++
++QColor withAlpha(QColor c, qreal a)
++{
++    c.setAlphaF(qBound(0.0, a, 1.0));
++    return c;
++}
++
++qreal scale(const QWidget *w)
++{
++    return qMax(0.75, QFontInfo(w->font()).pixelSize() / 13.0);
++}
++
++bool animate(const QWidget *w)
++{
++    return w->style()->styleHint(QStyle::SH_Widget_Animate, nullptr, w);
++}
++
++QColor baseColor(const QWidget *w)
++{
++    return w->palette().color(QPalette::Active, QPalette::Base);
++}
++
++QColor textColor(const QWidget *w)
++{
++    return w->palette().color(QPalette::Active, QPalette::Text);
++}
++
++QColor dimText(const QWidget *w)
++{
++    return mix(baseColor(w), textColor(w), 0.6);
++}
++
++// Tabler outline icon (MIT, see icons/LICENSE-tabler-icons.txt) tinted to `color`.
++QPixmap lineIcon(const QString &name, const QColor &color, int size, qreal dpr)
++{
++    const QString key = QStringLiteral("thispc/%1/%2/%3/%4").arg(name, color.name()).arg(size).arg(dpr);
++    QPixmap pm;
++    if (QPixmapCache::find(key, &pm)) {
++        return pm;
++    }
++    QFile file(QStringLiteral(":/thispc/icons/%1.svg").arg(name));
++    if (!file.open(QIODevice::ReadOnly)) {
++        return pm;
++    }
++    QByteArray svg = file.readAll();
++    svg.replace("currentColor", color.name().toLatin1());
++    QBuffer buffer(&svg);
++    QImageReader reader(&buffer, "svg");
++    reader.setScaledSize(QSize(size, size) * dpr);
++    pm = QPixmap::fromImage(reader.read());
++    pm.setDevicePixelRatio(dpr);
++    QPixmapCache::insert(key, pm);
++    return pm;
++}
++
++// Small helper: run `apply(value)` from `from` to `to`, replacing `slot`'s animation.
++void run(QObject *owner, QPointer<QVariantAnimation> &slot, qreal from, qreal to, int ms, QEasingCurve curve, std::function<void(qreal)> apply, int delayMs = 0)
++{
++    if (slot) {
++        slot->stop();
++    }
++    auto *anim = new QVariantAnimation(owner);
++    anim->setStartValue(from);
++    anim->setEndValue(to);
++    anim->setDuration(qMax(1, ms));
++    anim->setEasingCurve(curve);
++    QObject::connect(anim, &QVariantAnimation::valueChanged, owner, [apply](const QVariant &v) {
++        apply(v.toReal());
++    });
++    slot = anim;
++    if (delayMs > 0) {
++        apply(from);
++        QPointer<QVariantAnimation> guard(anim);
++        QTimer::singleShot(delayMs, owner, [guard]() {
++            if (guard) {
++                guard->start(QAbstractAnimation::DeleteWhenStopped);
++            }
++        });
++    } else {
++        anim->start(QAbstractAnimation::DeleteWhenStopped);
++    }
++}
++
++// "116G", "1.1T", "9.3G": short sizes for the table layout.
++QString compactSize(qint64 bytes)
++{
++    static const char units[] = {'B', 'K', 'M', 'G', 'T', 'P'};
++    double v = double(qMax<qint64>(0, bytes));
++    int u = 0;
++    while (v >= 1024.0 && u < 5) {
++        v /= 1024.0;
++        ++u;
++    }
++    return QString::number(v, 'f', v < 10.0 && u > 0 ? 1 : 0) + QLatin1Char(units[u]);
++}
++
++// Column geometry shared by the table rows and their header line.
++struct TableCols {
++    QRect name, used, free, size, bar;
++};
++
++TableCols tableColumns(const QRect &r, qreal k)
++{
++    const int m = qRound(10 * k);
++    const int gap = qRound(14 * k);
++    const int num = qRound(58 * k);
++    const int barW = qRound(110 * k);
++    int right = r.right() - m;
++    TableCols c;
++    c.bar = QRect(right - barW + 1, r.top(), barW, r.height());
++    right -= barW + gap;
++    c.size = QRect(right - num + 1, r.top(), num, r.height());
++    right -= num + gap;
++    c.free = QRect(right - num + 1, r.top(), num, r.height());
++    right -= num + gap;
++    c.used = QRect(right - num + 1, r.top(), num, r.height());
++    right -= num + gap;
++    c.name = QRect(r.left() + m, r.top(), qMax(0, right - r.left() - m), r.height());
++    return c;
++}
++
++QFont monoFont(const QFont &like)
++{
++    QFont f = QFontDatabase::systemFont(QFontDatabase::FixedFont);
++    f.setPointSizeF(like.pointSizeF() * 0.95);
++    return f;
++}
++
++// Little schematic of each layout for the picker in the view-settings menu.
++void drawLayoutPreview(QPainter &p, const QRectF &r, int layout, const QWidget *w)
++{
++    const QColor base = baseColor(w);
++    const QColor text = textColor(w);
++    const QColor track = mix(base, text, 0.16);
++    const QColor line = mix(base, text, 0.55);
++    p.save();
++    p.setRenderHint(QPainter::Antialiasing);
++    p.setPen(Qt::NoPen);
++    p.setBrush(mix(base, text, 0.04));
++    p.drawRoundedRect(r, 6, 6);
++    const qreal x = r.x() + 8, y = r.y() + 8, W = r.width() - 16, H = r.height() - 16;
++    auto bar = [&](qreal bx, qreal by, qreal bw, qreal bh, qreal frac, const QColor &c, qreal radius) {
++        p.setBrush(track);
++        p.drawRoundedRect(QRectF(bx, by, bw, bh), radius, radius);
++        p.setBrush(c);
++        p.drawRoundedRect(QRectF(bx, by, bw * frac, bh), radius, radius);
++    };
++    switch (layout) {
++    case 0: { // Fill rows
++        const qreal rh = (H - 6) / 2, cw = (W - 6) / 2;
++        const qreal fr[4] = {0.2, 0.88, 0.87, 0};
++        for (int i = 0; i < 3; ++i) {
++            const qreal bx = x + (i % 2) * (cw + 6), by = y + (i / 2) * (rh + 6);
++            p.setBrush(mix(base, text, 0.1));
++            p.drawRoundedRect(QRectF(bx, by, cw, rh), 4, 4);
++            p.setBrush(withAlpha(fr[i] >= 0.85 ? red : blue, 0.45));
++            p.drawRoundedRect(QRectF(bx, by, cw * fr[i], rh), 4, 4);
++        }
++        break;
++    }
++    case 1: { // Big numbers
++        const qreal cw = (W - 8) / 2;
++        for (int i = 0; i < 2; ++i) {
++            const qreal bx = x + i * (cw + 8);
++            p.setBrush(i ? red : text);
++            p.drawRoundedRect(QRectF(bx, y + 2, cw * 0.45, H * 0.38), 2, 2);
++            bar(bx, y + H * 0.58, cw, 3, i ? 0.88 : 0.2, i ? red : blue, 1.5);
++            p.setBrush(line);
++            p.drawRoundedRect(QRectF(bx, y + H * 0.8, cw * 0.7, 3), 1.5, 1.5);
++        }
++        break;
++    }
++    case 2: { // Segments
++        for (int row = 0; row < 2; ++row) {
++            const qreal by = y + row * (H / 2) + 2;
++            p.setBrush(line);
++            p.drawRoundedRect(QRectF(x, by, W * 0.45, 3), 1.5, 1.5);
++            const int n = 12;
++            const qreal sw = (W - (n - 1) * 2) / n;
++            const int filled = row ? 11 : 3;
++            for (int i = 0; i < n; ++i) {
++                p.setBrush(i < filled ? (row ? red : blue) : track);
++                p.drawRoundedRect(QRectF(x + i * (sw + 2), by + 7, sw, 6), 1, 1);
++            }
++        }
++        break;
++    }
++    case 3: { // Table
++        for (int row = 0; row < 4; ++row) {
++            const qreal by = y + row * (H / 4) + 2;
++            p.setBrush(row ? line : track);
++            p.drawRoundedRect(QRectF(x, by, W * 0.32, 3), 1.5, 1.5);
++            for (int c = 0; c < 3; ++c) {
++                p.drawRoundedRect(QRectF(x + W * 0.4 + c * W * 0.12, by, W * 0.08, 3), 1.5, 1.5);
++            }
++            if (row) {
++                bar(x + W * 0.78, by, W * 0.22, 3, row == 1 ? 0.2 : 0.88, row == 1 ? blue : red, 1.5);
++            }
++        }
++        break;
++    }
++    case 4: { // Chips
++        const qreal ch = 12;
++        const qreal ws[4] = {W * 0.55, W * 0.38, W * 0.42, W * 0.3};
++        qreal cx = x, cy = y + 2;
++        for (int i = 0; i < 4; ++i) {
++            if (cx + ws[i] > x + W) {
++                cx = x;
++                cy += ch + 6;
++            }
++            p.setBrush(mix(base, text, 0.12));
++            p.drawRoundedRect(QRectF(cx, cy, ws[i], ch), ch / 2, ch / 2);
++            p.setBrush(i == 0 ? blue : i == 3 ? line : red);
++            p.drawEllipse(QRectF(cx + 3, cy + 3, ch - 6, ch - 6));
++            cx += ws[i] + 5;
++        }
++        break;
++    }
++    case 5: { // Watermark
++        const qreal cw = (W - 8) / 2;
++        for (int i = 0; i < 2; ++i) {
++            const qreal bx = x + i * (cw + 8);
++            QFont f = w->font();
++            f.setPixelSize(int(H * 0.62));
++            f.setWeight(QFont::DemiBold);
++            p.setFont(f);
++            p.setPen(withAlpha(i ? red : text, i ? 0.22 : 0.12));
++            p.drawText(QRectF(bx, y - 2, cw, H * 0.7), Qt::AlignRight | Qt::AlignTop, i ? QStringLiteral("88") : QStringLiteral("20"));
++            p.setPen(Qt::NoPen);
++            p.setBrush(line);
++            p.drawRoundedRect(QRectF(bx, y + H * 0.62, cw * 0.6, 3), 1.5, 1.5);
++            bar(bx, y + H - 2, cw, 2, i ? 0.88 : 0.2, i ? red : blue, 0);
++        }
++        break;
++    }
++    }
++    p.restore();
++}
++}
++
++class ThisPcTile : public QWidget
++{
++    Q_OBJECT
++
++public:
++    // Order = cycle order of the view-settings button and the picker.
++    enum class Layout { FillRows, BigNumbers, Segments, Table, Chips, Watermark };
++    Layout layout = Layout::FillRows;
++
++    explicit ThisPcTile(QWidget *parent)
++        : QWidget(parent)
++    {
++        setFocusPolicy(Qt::StrongFocus);
++        setAttribute(Qt::WA_Hover);
++        setMouseTracking(true);
++    }
++
++    QPersistentModelIndex index;
++    QString text;
++    QUrl url;
++    QString subtitle;
++    QString iconName; // Tabler icon file in :/thispc/icons
++    QColor iconColor;
++    QString badgeName;
++    QColor badgeColor;
++    bool setupNeeded = false; // unmounted → drawn dimmed
++    bool wantsCapacity = false;
++    bool jobRunning = false;
++    qint64 total = -1;
++    qint64 available = -1;
++    bool showFocus = false; // only after a click or keyboard move, not when the page just got focus
++
++    bool hasCapacity() const
++    {
++        return total > 0 && available >= 0;
++    }
++
++    double usedFraction() const
++    {
++        return hasCapacity() ? qBound(0.0, double(total - available) / double(total), 1.0) : 0.0;
++    }
++
++    // `instant`: show the value without animating the bar (e.g. from the cache).
++    void setCapacity(qint64 newTotal, qint64 newAvailable, bool instant)
++    {
++        const bool changed = newTotal != total || newAvailable != available;
++        total = newTotal;
++        available = newAvailable;
++        if (hasCapacity()) {
++            const int percent = qRound(100.0 * usedFraction());
++            setToolTip(QStringLiteral("%1\n%2").arg(text,
++                                                    i18nc("@info:tooltip", "%1 free of %2 (%3% used)",
++                                                          KIO::convertSize(available),
++                                                          KIO::convertSize(total),
++                                                          percent)));
++        }
++        if (instant || !ThisPcStyle::animate(this)) {
++            m_bar = usedFraction();
++            update();
++        } else if (changed && !m_entrancePending) {
++            animateBar(0);
++        }
++    }
++
++    // Entrance: fade + slide up after `delayMs`; the bar then fills from empty.
++    void playEntrance(int delayMs)
++    {
++        if (!ThisPcStyle::animate(this)) {
++            m_appear = 1.0;
++            m_bar = usedFraction();
++            update();
++            return;
++        }
++        m_entrancePending = true;
++        m_appear = 0.0;
++        m_bar = 0.0;
++        update();
++        ThisPcStyle::run(this, m_appearAnimation, 0.0, 1.0, 380, QEasingCurve::OutCubic, [this](qreal v) {
++            m_appear = v;
++            update();
++        }, delayMs);
++        QTimer::singleShot(delayMs + 120, this, [this]() {
++            m_entrancePending = false;
++            animateBar(0);
++        });
++    }
++
++    // Back to the resting look (the release may never arrive once we navigate away).
++    void resetPress()
++    {
++        if (m_pressAnimation) {
++            m_pressAnimation->stop();
++        }
++        m_press = 0.0;
++        update();
++    }
++
++    // Pulse the icon chip while a drive is being mounted.
++    void setBusy(bool busy)
++    {
++        if (busy == bool(m_busyAnimation)) {
++            return;
++        }
++        if (!busy) {
++            m_busyAnimation->stop();
++            m_busy = 0.0;
++            update();
++            return;
++        }
++        m_busyAnimation = new QVariantAnimation(this);
++        m_busyAnimation->setStartValue(0.0);
++        m_busyAnimation->setKeyValueAt(0.5, 1.0);
++        m_busyAnimation->setEndValue(0.0);
++        m_busyAnimation->setDuration(ThisPcStyle::animate(this) ? 1100 : 1);
++        m_busyAnimation->setEasingCurve(QEasingCurve::InOutSine);
++        m_busyAnimation->setLoopCount(-1);
++        connect(m_busyAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant &v) {
++            m_busy = v.toReal();
++            update();
++        });
++        m_busyAnimation->start(QAbstractAnimation::DeleteWhenStopped);
++    }
++
++    qreal k() const
++    {
++        return ThisPcStyle::scale(this);
++    }
++    QFont subFont() const
++    {
++        QFont f = font();
++        f.setPointSizeF(f.pointSizeF() * 12.0 / 13.0);
++        return f;
++    }
++
++    QSize sizeHint() const override
++    {
++        const qreal kk = k();
++        const int em = QFontInfo(font()).pixelSize();
++        const QFontMetrics fm = fontMetrics();
++        const QFontMetrics sfm(subFont());
++        const int simpleH = fm.height() + (subtitle.isEmpty() ? 0 : sfm.height()) + qRound(20 * kk);
++        switch (layout) {
++        case Layout::BigNumbers: {
++            if (!wantsCapacity) {
++                return QSize(12 * em, fm.height() + sfm.height() + qRound(20 * kk));
++            }
++            QFont big = font();
++            big.setPointSizeF(big.pointSizeF() * 2.0);
++            const int h = QFontMetrics(big).height() + qRound(6 * kk) + qMax(4, qRound(6 * kk)) + qRound(7 * kk) + sfm.height();
++            return QSize(12 * em, h + qRound(20 * kk));
++        }
++        case Layout::Segments:
++            if (!wantsCapacity) {
++                return QSize(14 * em, simpleH);
++            }
++            return QSize(14 * em, fm.height() + qRound(9 * kk) + qRound(10 * kk) + qRound(6 * kk) + sfm.height() + qRound(20 * kk));
++        case Layout::Table:
++            return QSize(30 * em, qMax(qRound(34 * kk), fm.height() + qRound(14 * kk)));
++        case Layout::Chips:
++            return pillSize();
++        case Layout::Watermark:
++            if (!wantsCapacity) {
++                return QSize(16 * em, simpleH);
++            }
++            return QSize(16 * em, qRound(84 * kk));
++        case Layout::FillRows:
++            break;
++        }
++        return QSize(15 * em, qMax(qRound(44 * kk), fm.height() + qRound(20 * kk)));
++    }
++
++Q_SIGNALS:
++    void openRequested(ThisPcTile *tile, int mode);
++    void menuRequested(ThisPcTile *tile, const QPoint &globalPos);
++    void navigateRequested(ThisPcTile *tile, int key);
++    void pressed();
++
++protected:
++    void paintEvent(QPaintEvent *) override
++    {
++        using namespace ThisPcStyle;
++        if (m_appear <= 0.0) {
++            return;
++        }
++        QPainter p(this);
++        p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
++        const qreal kk = k();
++        const bool focused = hasFocus() && showFocus;
++        const qreal hover = qMax(m_hover, focused ? 0.6 : 0.0);
++
++        // Entrance slide, press-in and dimming are applied to the whole card.
++        const qreal dim = setupNeeded ? (0.5 + 0.25 * m_hover) : 1.0;
++        p.setOpacity(m_appear * dim);
++        p.translate(0, (1.0 - m_appear) * 14 * kk);
++        if (m_press > 0.0) {
++            const qreal s = 1.0 - 0.03 * m_press;
++            const QPointF c = QRectF(rect()).center();
++            p.translate(c);
++            p.scale(s, s);
++            p.translate(-c);
++        }
++
++        const bool bar = hasCapacity();
++        switch (layout) {
++        case Layout::FillRows:
++            paintFillRow(p, hover);
++            break;
++        case Layout::BigNumbers:
++            paintBigNumbers(p, hover);
++            break;
++        case Layout::Segments:
++            bar ? paintSegments(p, hover) : paintSimple(p, hover);
++            break;
++        case Layout::Table:
++            bar ? paintTableRow(p, hover) : paintSimple(p, hover);
++            break;
++        case Layout::Chips:
++            paintChip(p, hover);
++            break;
++        case Layout::Watermark:
++            bar ? paintWatermark(p, hover) : paintSimple(p, hover);
++            break;
++        }
++    }
++
++    // Design 5 — "Fill rows": the whole row is the usage bar; icon, name and
++    // free space sit on top of it.
++    void paintFillRow(QPainter &p, qreal hover)
++    {
++        using namespace ThisPcStyle;
++        const qreal kk = k();
++        const QColor base = baseColor(this);
++        const QColor text = textColor(this);
++        const QRectF row = QRectF(rect()).adjusted(1, 1, -1, -1);
++        const qreal radius = 10 * kk;
++        const bool bar = hasCapacity();
++
++        if (bar || setupNeeded || hover > 0.0) {
++            QPainterPath clip;
++            clip.addRoundedRect(row, radius, radius);
++            p.save();
++            p.setClipPath(clip);
++            p.fillRect(row, mix(base, text, (bar || setupNeeded ? 0.06 : 0.0) + 0.05 * hover));
++            if (bar && m_bar > 0.0) {
++                const QColor c = usedFraction() >= 0.85 ? red : blue;
++                p.fillRect(QRectF(row.x(), row.y(), row.width() * m_bar, row.height()), withAlpha(c, 0.35 + 0.1 * hover));
++            }
++            p.restore();
++        }
++
++        const int m = qRound(12 * kk);
++        const int isz = qRound(20 * kk);
++        const QRectF iconRect(row.x() + m, row.center().y() - isz / 2.0, isz, isz);
++        p.save();
++        p.setOpacity(p.opacity() * (1.0 - 0.6 * m_busy));
++        p.drawPixmap(iconRect.topLeft(), lineIcon(iconName, iconColor, isz, devicePixelRatioF()));
++        p.restore();
++        paintBadge(p, iconRect, base);
++
++        const int x = qRound(iconRect.right()) + qRound(10 * kk);
++        const int right = qRound(row.right()) - m;
++        const QFontMetrics fm = fontMetrics();
++        const QFont sf = subFont();
++        const QFontMetrics sfm(sf);
++        QString value;
++        if (bar) {
++            value = shortSize(available);
++        } else if (!subtitle.isEmpty()) {
++            value = subtitle;
++        }
++        const int valueW = value.isEmpty() ? 0 : sfm.horizontalAdvance(value) + qRound(10 * kk);
++        const QRect line(x, qRound(row.y()), right - x, qRound(row.height()));
++        p.setFont(font());
++        p.setPen(text);
++        p.drawText(line.adjusted(0, 0, -valueW, 0), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(this->text, Qt::ElideRight, line.width() - valueW));
++        if (!value.isEmpty()) {
++            p.setFont(sf);
++            p.setPen(mix(base, text, bar ? 0.85 : 0.6));
++            p.drawText(line, Qt::AlignRight | Qt::AlignVCenter, value);
++        }
++    }
++
++    // Design 9 — "Big numbers": free space is the headline, a slim bar, then
++    // the icon and name small underneath. No box; soft highlight on hover.
++    void paintBigNumbers(QPainter &p, qreal hover)
++    {
++        using namespace ThisPcStyle;
++        const qreal kk = k();
++        const QColor base = baseColor(this);
++        const QColor text = textColor(this);
++        const QRectF cell = QRectF(rect()).adjusted(1, 1, -1, -1);
++        if (hover > 0.0) {
++            p.setPen(Qt::NoPen);
++            p.setBrush(withAlpha(mix(mix(base, text, 0.07), blue, 0.08), hover));
++            p.drawRoundedRect(cell, 10 * kk, 10 * kk);
++        }
++        const int m = qRound(10 * kk);
++        const int x = qRound(cell.x()) + m;
++        const int w = qRound(cell.width()) - 2 * m;
++        const QFont sf = subFont();
++        const QFontMetrics sfm(sf);
++        const bool bar = hasCapacity();
++        const bool full = bar && usedFraction() >= 0.85;
++
++        if (!bar) {
++            // Network places and unmounted drives: icon + name, state underneath.
++            const int isz = qRound(20 * kk);
++            const QFontMetrics fm = fontMetrics();
++            const int textH = fm.height() + (subtitle.isEmpty() ? 0 : sfm.height());
++            const int y = qRound(cell.center().y() - textH / 2.0);
++            const QRectF iconRect(x, cell.center().y() - isz / 2.0, isz, isz);
++            p.drawPixmap(iconRect.topLeft(), lineIcon(iconName, iconColor, isz, devicePixelRatioF()));
++            paintBadge(p, iconRect, base);
++            const int tx = qRound(iconRect.right()) + qRound(10 * kk);
++            p.setFont(font());
++            p.setPen(text);
++            p.drawText(QRect(tx, y, x + w - tx, fm.height()), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(this->text, Qt::ElideRight, x + w - tx));
++            if (!subtitle.isEmpty()) {
++                p.setFont(sf);
++                p.setPen(dimText(this));
++                p.drawText(QRect(tx, y + fm.height(), x + w - tx, sfm.height()), Qt::AlignLeft | Qt::AlignVCenter, subtitle);
++            }
++            return;
++        }
++
++        // Headline: "469" big + " GiB free" small
++        const QString size = shortSize(available);
++        const int split = size.lastIndexOf(QLatin1Char(' '));
++        const QString number = split > 0 ? size.left(split) : size;
++        const QString unit = (split > 0 ? size.mid(split) : QString()) + QLatin1Char(' ') + i18nc("@info as in 469 GiB free", "free");
++        QFont big = font();
++        big.setPointSizeF(big.pointSizeF() * 2.0);
++        big.setWeight(QFont::DemiBold);
++        const QFontMetrics bfm(big);
++        int y = qRound(cell.y()) + m;
++        p.setFont(big);
++        p.setPen(full ? red : text);
++        p.drawText(QRect(x, y, w, bfm.height()), Qt::AlignLeft | Qt::AlignBaseline | Qt::AlignVCenter, number);
++        const int nw = bfm.horizontalAdvance(number);
++        p.setFont(subFont());
++        p.setPen(dimText(this));
++        p.drawText(QRect(x + nw, y, w - nw, bfm.height() - qRound(3 * kk)), Qt::AlignLeft | Qt::AlignBottom, unit);
++        y += bfm.height() + qRound(6 * kk);
++
++        // Bar
++        const int bh = qMax(4, qRound(6 * kk));
++        const QRectF track(x, y, w, bh);
++        p.setPen(Qt::NoPen);
++        p.setBrush(mix(base, text, 0.13));
++        p.drawRoundedRect(track, bh / 2.0, bh / 2.0);
++        if (m_bar > 0.0) {
++            p.setBrush(full ? red : blue);
++            p.drawRoundedRect(QRectF(x, y, qMax<qreal>(bh, w * m_bar), bh), bh / 2.0, bh / 2.0);
++        }
++        y += bh + qRound(7 * kk);
++
++        // Icon + name, small
++        const int isz = sfm.height();
++        p.save();
++        p.setOpacity(p.opacity() * (1.0 - 0.6 * m_busy));
++        p.drawPixmap(QPointF(x, y), lineIcon(iconName, iconColor, isz, devicePixelRatioF()));
++        p.restore();
++        const int tx = x + isz + qRound(6 * kk);
++        p.setFont(sf);
++        p.setPen(dimText(this));
++        p.drawText(QRect(tx, y, x + w - tx, sfm.height()), Qt::AlignLeft | Qt::AlignVCenter, sfm.elidedText(this->text, Qt::ElideRight, x + w - tx));
++    }
++
++    // Shared fallback for places without a usage bar (network, unmounted):
++    // icon, name and the short state line. Soft highlight on hover.
++    void paintSimple(QPainter &p, qreal hover)
++    {
++        using namespace ThisPcStyle;
++        const qreal kk = k();
++        const QColor base = baseColor(this);
++        const QColor text = textColor(this);
++        const QRectF cell = QRectF(rect()).adjusted(1, 1, -1, -1);
++        if (hover > 0.0) {
++            p.setPen(Qt::NoPen);
++            p.setBrush(withAlpha(mix(mix(base, text, 0.07), blue, 0.08), hover));
++            p.drawRoundedRect(cell, 9 * kk, 9 * kk);
++        }
++        const int m = qRound(10 * kk);
++        const int isz = qRound(18 * kk);
++        const QRectF iconRect(cell.x() + m, cell.center().y() - isz / 2.0, isz, isz);
++        p.save();
++        p.setOpacity(p.opacity() * (1.0 - 0.6 * m_busy));
++        p.drawPixmap(iconRect.topLeft(), lineIcon(iconName, iconColor, isz, devicePixelRatioF()));
++        p.restore();
++        paintBadge(p, iconRect, base);
++        const QFontMetrics fm = fontMetrics();
++        const QFont sf = subFont();
++        const QFontMetrics sfm(sf);
++        const int tx = qRound(iconRect.right()) + qRound(10 * kk);
++        const int tw = qRound(cell.right()) - m - tx;
++        const int textH = fm.height() + (subtitle.isEmpty() ? 0 : sfm.height());
++        const int y = qRound(cell.center().y() - textH / 2.0);
++        p.setFont(font());
++        p.setPen(text);
++        p.drawText(QRect(tx, y, tw, fm.height()), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(this->text, Qt::ElideRight, tw));
++        if (!subtitle.isEmpty()) {
++            p.setFont(sf);
++            p.setPen(dimText(this));
++            p.drawText(QRect(tx, y + fm.height(), tw, sfm.height()), Qt::AlignLeft | Qt::AlignVCenter, subtitle);
++        }
++    }
++
++    // Style 12 — "Segments": name, a row of 20 blocks, free space.
++    void paintSegments(QPainter &p, qreal hover)
++    {
++        using namespace ThisPcStyle;
++        const qreal kk = k();
++        const QColor base = baseColor(this);
++        const QColor text = textColor(this);
++        const QRectF cell = QRectF(rect()).adjusted(1, 1, -1, -1);
++        if (hover > 0.0) {
++            p.setPen(Qt::NoPen);
++            p.setBrush(withAlpha(mix(mix(base, text, 0.07), blue, 0.08), hover));
++            p.drawRoundedRect(cell, 9 * kk, 9 * kk);
++        }
++        const int m = qRound(10 * kk);
++        const int x = qRound(cell.x()) + m;
++        const int w = qRound(cell.width()) - 2 * m;
++        const QFontMetrics fm = fontMetrics();
++        const QFont sf = subFont();
++        const QFontMetrics sfm(sf);
++        int y = qRound(cell.y()) + m;
++        const int isz = fm.height();
++        p.drawPixmap(QPointF(x, y), lineIcon(iconName, iconColor, isz, devicePixelRatioF()));
++        p.setFont(font());
++        p.setPen(text);
++        const int tx = x + isz + qRound(7 * kk);
++        p.drawText(QRect(tx, y, x + w - tx, fm.height()), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(this->text, Qt::ElideRight, x + w - tx));
++        y += fm.height() + qRound(9 * kk);
++
++        const int n = 20;
++        const qreal gap = qMax(2.0, 3 * kk);
++        const qreal sw = (w - (n - 1) * gap) / n;
++        const qreal sh = qRound(10 * kk);
++        const qreal filled = m_bar * n;
++        const QColor on = usedFraction() >= 0.85 ? red : blue;
++        p.setPen(Qt::NoPen);
++        for (int i = 0; i < n; ++i) {
++            const QRectF seg(x + i * (sw + gap), y, sw, sh);
++            p.setBrush(mix(base, text, 0.13));
++            p.drawRoundedRect(seg, 2 * kk, 2 * kk);
++            const qreal part = qBound(0.0, filled - i, 1.0);
++            if (part > 0.0) {
++                p.setBrush(withAlpha(on, part));
++                p.drawRoundedRect(seg, 2 * kk, 2 * kk);
++            }
++        }
++        y += qRound(sh) + qRound(6 * kk);
++        p.setFont(sf);
++        p.setPen(dimText(this));
++        p.drawText(QRect(x, y, w, sfm.height()), Qt::AlignLeft | Qt::AlignVCenter,
++                   i18nc("@info free space of a drive", "%1 free", shortSize(available)));
++    }
++
++    // Style 15 — "Precision table": name, used, free, size, slim bar.
++    void paintTableRow(QPainter &p, qreal hover)
++    {
++        using namespace ThisPcStyle;
++        const qreal kk = k();
++        const QColor base = baseColor(this);
++        const QColor text = textColor(this);
++        const QRectF cell = QRectF(rect()).adjusted(1, 1, -1, -1);
++        if (hover > 0.0) {
++            p.setPen(Qt::NoPen);
++            p.setBrush(withAlpha(mix(mix(base, text, 0.07), blue, 0.08), hover));
++            p.drawRoundedRect(cell, 7 * kk, 7 * kk);
++        }
++        const TableCols c = tableColumns(rect(), kk);
++        const int isz = qRound(16 * kk);
++        p.drawPixmap(QPointF(c.name.x(), rect().center().y() - isz / 2.0 + 0.5), lineIcon(iconName, iconColor, isz, devicePixelRatioF()));
++        const QRect nameRect = c.name.adjusted(isz + qRound(9 * kk), 0, 0, 0);
++        const QFontMetrics fm = fontMetrics();
++        p.setFont(font());
++        p.setPen(text);
++        p.drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(this->text, Qt::ElideRight, nameRect.width()));
++        const bool full = usedFraction() >= 0.85;
++        p.setFont(monoFont(font()));
++        p.setPen(text);
++        p.drawText(c.used, Qt::AlignRight | Qt::AlignVCenter, compactSize(total - available));
++        p.setPen(full ? red : text);
++        p.drawText(c.free, Qt::AlignRight | Qt::AlignVCenter, compactSize(available));
++        p.setPen(dimText(this));
++        p.drawText(c.size, Qt::AlignRight | Qt::AlignVCenter, compactSize(total));
++        const qreal bh = qMax(3.0, 4 * kk);
++        const QRectF track(c.bar.x(), c.bar.center().y() - bh / 2, c.bar.width(), bh);
++        p.setPen(Qt::NoPen);
++        p.setBrush(mix(base, text, 0.13));
++        p.drawRoundedRect(track, bh / 2, bh / 2);
++        if (m_bar > 0.0) {
++            p.setBrush(full ? red : blue);
++            p.drawRoundedRect(QRectF(track.x(), track.y(), qMax<qreal>(bh, track.width() * m_bar), bh), bh / 2, bh / 2);
++        }
++    }
++
++    // Style 19 — "Chips": a pill with a tiny ring, name and free space.
++    void paintChip(QPainter &p, qreal hover)
++    {
++        using namespace ThisPcStyle;
++        const qreal kk = k();
++        const QColor base = baseColor(this);
++        const QColor text = textColor(this);
++        const QRectF pill = QRectF(rect()).adjusted(1, 1, -1, -1);
++        const qreal r = pill.height() / 2;
++        const bool bar = hasCapacity();
++        p.setPen(bar || setupNeeded ? Qt::NoPen : QPen(mix(base, text, 0.14), 1.0));
++        p.setBrush(bar || setupNeeded ? mix(base, text, 0.07 + 0.05 * hover) : withAlpha(mix(base, text, 0.07), hover));
++        p.drawRoundedRect(pill, r, r);
++        const int m = qRound(8 * kk);
++        const qreal ring = qRound(20 * kk);
++        const QRectF ringRect(pill.x() + m, pill.center().y() - ring / 2, ring, ring);
++        if (bar) {
++            const qreal pw = qMax(2.0, 3 * kk);
++            const QRectF rr = ringRect.adjusted(pw / 2, pw / 2, -pw / 2, -pw / 2);
++            p.setBrush(Qt::NoBrush);
++            p.setPen(QPen(mix(base, text, 0.2), pw));
++            p.drawEllipse(rr);
++            p.setPen(QPen(usedFraction() >= 0.85 ? red : blue, pw, Qt::SolidLine, Qt::FlatCap));
++            p.drawArc(rr, 90 * 16, -int(360 * 16 * m_bar));
++        } else {
++            const int isz = qRound(16 * kk);
++            p.drawPixmap(QPointF(ringRect.center().x() - isz / 2.0, ringRect.center().y() - isz / 2.0), lineIcon(iconName, iconColor, isz, devicePixelRatioF()));
++        }
++        const QFontMetrics fm = fontMetrics();
++        const QFont sf = subFont();
++        const QFontMetrics sfm(sf);
++        int x = qRound(ringRect.right()) + qRound(8 * kk);
++        p.setFont(font());
++        p.setPen(text);
++        p.drawText(QRect(x, qRound(pill.y()), fm.horizontalAdvance(this->text) + 1, qRound(pill.height())), Qt::AlignLeft | Qt::AlignVCenter, this->text);
++        x += fm.horizontalAdvance(this->text) + qRound(8 * kk);
++        const QString value = bar ? shortSize(available) : subtitle;
++        if (!value.isEmpty()) {
++            p.setFont(sf);
++            p.setPen(dimText(this));
++            p.drawText(QRect(x, qRound(pill.y()), sfm.horizontalAdvance(value) + 1, qRound(pill.height())), Qt::AlignLeft | Qt::AlignVCenter, value);
++        }
++    }
++
++    QSize pillSize() const
++    {
++        const qreal kk = k();
++        const QFontMetrics fm = fontMetrics();
++        const QFontMetrics sfm(subFont());
++        // Reserve room for the free-space text up front so the pill does not
++        // change width when the number arrives.
++        const int valueW = wantsCapacity ? sfm.horizontalAdvance(QStringLiteral("888 GiB")) + qRound(8 * kk)
++                                         : (subtitle.isEmpty() ? 0 : sfm.horizontalAdvance(subtitle) + qRound(8 * kk));
++        const int w = qRound(8 * kk) + qRound(20 * kk) + qRound(8 * kk) + fm.horizontalAdvance(text) + valueW + qRound(14 * kk);
++        return QSize(w, qMax(qRound(34 * kk), fm.height() + qRound(14 * kk)));
++    }
++
++    // Style 20 — "Watermark": big faint percentage behind, name and free space
++    // bottom-left, a thin usage line along the bottom.
++    void paintWatermark(QPainter &p, qreal hover)
++    {
++        using namespace ThisPcStyle;
++        const qreal kk = k();
++        const QColor base = baseColor(this);
++        const QColor text = textColor(this);
++        const QRectF cell = QRectF(rect()).adjusted(1, 1, -1, -1);
++        const qreal lineH = qMax(2.0, 3 * kk);
++        if (hover > 0.0) {
++            p.setPen(Qt::NoPen);
++            p.setBrush(withAlpha(mix(mix(base, text, 0.06), blue, 0.06), hover));
++            p.drawRoundedRect(cell.adjusted(0, 0, 0, -lineH), 8 * kk, 8 * kk);
++        }
++        const bool full = usedFraction() >= 0.85;
++        QFont big = font();
++        big.setPointSizeF(big.pointSizeF() * 3.6);
++        big.setWeight(QFont::DemiBold);
++        p.setFont(big);
++        p.setPen(full ? withAlpha(red, 0.16 + 0.06 * hover) : withAlpha(text, 0.07 + 0.04 * hover));
++        p.drawText(cell.adjusted(0, -qRound(6 * kk), -qRound(4 * kk), 0), Qt::AlignRight | Qt::AlignTop,
++                   i18nc("@info percentage of a drive in use", "%1%", qRound(100.0 * m_bar)));
++
++        const QFontMetrics fm = fontMetrics();
++        const QFont sf = subFont();
++        const QFontMetrics sfm(sf);
++        const int x = qRound(cell.x()) + qRound(4 * kk);
++        const int w = qRound(cell.width()) - qRound(8 * kk);
++        int y = qRound(cell.bottom() - lineH) - qRound(10 * kk) - sfm.height() - fm.height();
++        p.setFont(font());
++        p.setPen(text);
++        p.drawText(QRect(x, y, w, fm.height()), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(this->text, Qt::ElideRight, w));
++        y += fm.height();
++        p.setFont(sf);
++        p.setPen(dimText(this));
++        p.drawText(QRect(x, y, w, sfm.height()), Qt::AlignLeft | Qt::AlignVCenter, i18nc("@info free space of a drive", "%1 free", shortSize(available)));
++
++        const QRectF track(cell.x(), cell.bottom() - lineH, cell.width(), lineH);
++        p.setPen(Qt::NoPen);
++        p.setBrush(mix(base, text, 0.14));
++        p.drawRect(track);
++        if (m_bar > 0.0) {
++            p.setBrush(full ? red : blue);
++            p.drawRect(QRectF(track.x(), track.y(), track.width() * m_bar, lineH));
++        }
++    }
++
++    void paintBadge(QPainter &p, const QRectF &iconRect, const QColor &cutout)
++    {
++        if (badgeName.isEmpty()) {
++            return;
++        }
++        const qreal kk = k();
++        const int bsz = qRound(12 * kk);
++        const QRectF bchip(iconRect.right() - bsz * 0.6, iconRect.bottom() - bsz * 0.6, bsz + 3 * kk, bsz + 3 * kk);
++        p.setPen(Qt::NoPen);
++        p.setBrush(cutout);
++        p.drawEllipse(bchip);
++        p.drawPixmap(QPointF(bchip.center().x() - bsz / 2.0, bchip.center().y() - bsz / 2.0),
++                     ThisPcStyle::lineIcon(badgeName, badgeColor, bsz, devicePixelRatioF()));
++    }
++
++public:
++    // "469 GiB", "9.3 GiB", "2.7 TiB": one decimal only while the shown number is below 10.
++    static QString shortSize(qint64 bytes)
++    {
++        double shown = double(bytes);
++        while (shown >= 1024.0) {
++            shown /= 1024.0;
++        }
++        return KFormat().formatByteSize(double(bytes), shown < 10.0 ? 1 : 0);
++    }
++
++protected:
++
++    bool event(QEvent *e) override
++    {
++        if (e->type() == QEvent::HoverEnter || e->type() == QEvent::HoverLeave) {
++            const bool in = e->type() == QEvent::HoverEnter;
++            if (ThisPcStyle::animate(this)) {
++                ThisPcStyle::run(this, m_hoverAnimation, m_hover, in ? 1.0 : 0.0, in ? 140 : 260, QEasingCurve::OutCubic, [this](qreal v) {
++                    m_hover = v;
++                    update();
++                });
++            } else {
++                m_hover = in ? 1.0 : 0.0;
++                update();
++            }
++        }
++        return QWidget::event(e);
++    }
++
++    void mousePressEvent(QMouseEvent *event) override
++    {
++        setFocus(Qt::MouseFocusReason);
++        animatePress(1.0, 90, QEasingCurve::OutQuad);
++        Q_EMIT pressed();
++        if (event->button() == Qt::MiddleButton) {
++            Q_EMIT openRequested(this, 1);
++        }
++        event->accept();
++    }
++
++    void mouseReleaseEvent(QMouseEvent *event) override
++    {
++        animatePress(0.0, 220, QEasingCurve::OutBack);
++        if (event->button() == Qt::LeftButton && rect().contains(event->position().toPoint())
++            && style()->styleHint(QStyle::SH_ItemView_ActivateItemOnSingleClick, nullptr, this)) {
++            const bool newTab = event->modifiers() & Qt::ControlModifier;
++            Q_EMIT openRequested(this, newTab ? 1 : 0);
++        }
++        event->accept();
++    }
++
++    void mouseDoubleClickEvent(QMouseEvent *event) override
++    {
++        if (event->button() == Qt::LeftButton && !style()->styleHint(QStyle::SH_ItemView_ActivateItemOnSingleClick, nullptr, this)) {
++            Q_EMIT openRequested(this, 0);
++        }
++        event->accept();
++    }
++
++    void contextMenuEvent(QContextMenuEvent *event) override
++    {
++        setFocus(Qt::MouseFocusReason);
++        const QPoint pos = event->reason() == QContextMenuEvent::Mouse ? event->globalPos() : mapToGlobal(QPoint(width() / 2, height() / 2));
++        Q_EMIT menuRequested(this, pos);
++        event->accept();
++    }
++
++    void keyPressEvent(QKeyEvent *event) override
++    {
++        switch (event->key()) {
++        case Qt::Key_Return:
++        case Qt::Key_Enter:
++            Q_EMIT openRequested(this, (event->modifiers() & Qt::ControlModifier) ? 1 : 0);
++            return;
++        case Qt::Key_Left:
++        case Qt::Key_Right:
++        case Qt::Key_Up:
++        case Qt::Key_Down:
++        case Qt::Key_Home:
++        case Qt::Key_End:
++            if (!showFocus) {
++                showFocus = true;
++                update();
++                return;
++            }
++            Q_EMIT navigateRequested(this, event->key());
++            return;
++        default:
++            QWidget::keyPressEvent(event);
++        }
++    }
++
++    void focusInEvent(QFocusEvent *event) override
++    {
++        QWidget::focusInEvent(event);
++        const Qt::FocusReason r = event->reason();
++        showFocus = (r == Qt::MouseFocusReason || r == Qt::TabFocusReason || r == Qt::BacktabFocusReason || r == Qt::ShortcutFocusReason);
++        update();
++    }
++
++    void focusOutEvent(QFocusEvent *event) override
++    {
++        QWidget::focusOutEvent(event);
++        if (event->reason() != Qt::ActiveWindowFocusReason && event->reason() != Qt::PopupFocusReason) {
++            showFocus = false;
++        }
++        update();
++    }
++
++private:
++    void animatePress(qreal target, int ms, QEasingCurve::Type curve)
++    {
++        if (!ThisPcStyle::animate(this)) {
++            return;
++        }
++        ThisPcStyle::run(this, m_pressAnimation, m_press, target, ms, curve, [this](qreal v) {
++            m_press = v;
++            update();
++        });
++    }
++
++    void animateBar(int delayMs)
++    {
++        const qreal target = usedFraction();
++        if (!ThisPcStyle::animate(this)) {
++            m_bar = target;
++            update();
++            return;
++        }
++        ThisPcStyle::run(this, m_barAnimation, m_bar, target, 700, QEasingCurve::OutCubic, [this](qreal v) {
++            m_bar = v;
++            update();
++        }, delayMs);
++    }
++
++    qreal m_hover = 0.0;
++    qreal m_press = 0.0;
++    qreal m_busy = 0.0;
++    qreal m_appear = 1.0;
++    qreal m_bar = 0.0;
++    bool m_entrancePending = false;
++    QPointer<QVariantAnimation> m_hoverAnimation;
++    QPointer<QVariantAnimation> m_pressAnimation;
++    QPointer<QVariantAnimation> m_busyAnimation;
++    QPointer<QVariantAnimation> m_appearAnimation;
++    QPointer<QVariantAnimation> m_barAnimation;
++};
++
++// ---------------------------------------------------------------------------
++// Quiet section header: title, drive count, then a hairline to the edge.
++// ---------------------------------------------------------------------------
++class ThisPcSectionHeader : public QWidget
++{
++public:
++    ThisPcSectionHeader(const QString &title, bool first, QWidget *parent)
++        : QWidget(parent)
++        , m_title(title)
++        , m_first(first)
++    {
++        setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
++    }
++
++    QSize sizeHint() const override
++    {
++        const qreal k = ThisPcStyle::scale(this);
++        return QSize(100, fontMetrics().height() + qRound((m_first ? 12 : 18) * k) + qRound(8 * k));
++    }
++
++protected:
++    void paintEvent(QPaintEvent *) override
++    {
++        using namespace ThisPcStyle;
++        QPainter p(this);
++        p.setRenderHint(QPainter::Antialiasing);
++        const qreal k = scale(this);
++        QFont f = font();
++        f.setWeight(QFont::DemiBold);
++        const QFontMetrics fm(f);
++        const int y = height() - qRound(8 * k) - fm.height();
++        const int x = qRound(2 * k);
++        p.setFont(f);
++        p.setPen(mix(baseColor(this), textColor(this), 0.82));
++        p.drawText(QRect(x, y, width(), fm.height()), Qt::AlignLeft | Qt::AlignVCenter, m_title);
++        const int end = x + fm.horizontalAdvance(m_title) + qRound(12 * k);
++        const qreal lineY = y + fm.height() / 2.0 + 0.5;
++        p.setPen(QPen(mix(baseColor(this), textColor(this), 0.1), 1.0));
++        p.drawLine(QPointF(end, lineY), QPointF(width() - 1, lineY));
++    }
++
++private:
++    QString m_title;
++    bool m_first;
++};
++
++// ---------------------------------------------------------------------------
++// Row-major grid of equally sized tiles that reflows with the view width.
++// ---------------------------------------------------------------------------
++class ThisPcGrid : public QWidget
++{
++public:
++    explicit ThisPcGrid(QWidget *parent)
++        : QWidget(parent)
++    {
++        QSizePolicy policy(QSizePolicy::Preferred, QSizePolicy::Fixed);
++        policy.setHeightForWidth(true);
++        setSizePolicy(policy);
++    }
++
++    QList<ThisPcTile *> tiles;
++    bool flow = false; // chips: natural widths, wrapping
++    bool oneColumn = false; // table rows
++
++    int spacing() const
++    {
++        return qRound(10 * ThisPcStyle::scale(this));
++    }
++
++    QSize tileHint() const // the largest card, so a row stays even
++    {
++        QSize hint(1, 1);
++        for (const ThisPcTile *tile : tiles) {
++            hint = hint.expandedTo(tile->sizeHint());
++        }
++        return hint;
++    }
++
++    int columnsFor(int w) const
++    {
++        if (oneColumn) {
++            return 1;
++        }
++        const int sp = spacing();
++        return qMax(1, (w + sp) / (tileHint().width() + sp));
++    }
++
++    int columns() const
++    {
++        return columnsFor(width());
++    }
++
++    bool hasHeightForWidth() const override
++    {
++        return true;
++    }
++
++    int heightForWidth(int w) const override
++    {
++        if (tiles.isEmpty()) {
++            return 0;
++        }
++        if (flow) {
++            return flowLayout(w, false);
++        }
++        const int cols = columnsFor(w);
++        const int rows = (int(tiles.size()) + cols - 1) / cols;
++        const int rowGap = oneColumn ? qRound(2 * ThisPcStyle::scale(this)) : spacing();
++        return rows * tileHint().height() + (rows - 1) * rowGap;
++    }
++
++    QSize sizeHint() const override
++    {
++        return QSize(tileHint().width(), heightForWidth(tileHint().width()));
++    }
++
++    QSize minimumSizeHint() const override
++    {
++        return QSize(tileHint().width() / 2, 0);
++    }
++
++protected:
++    // Places chips left to right, wrapping; returns the height used.
++    int flowLayout(int w, bool apply) const
++    {
++        const int sp = spacing();
++        int x = 0, y = 0, rowH = 0;
++        for (ThisPcTile *tile : tiles) {
++            QSize s = tile->sizeHint();
++            s.setWidth(qMin(s.width(), w));
++            if (x > 0 && x + s.width() > w) {
++                x = 0;
++                y += rowH + sp;
++                rowH = 0;
++            }
++            if (apply) {
++                tile->setGeometry(x, y, s.width(), s.height());
++            }
++            x += s.width() + sp;
++            rowH = qMax(rowH, s.height());
++        }
++        return y + rowH;
++    }
++
++    void resizeEvent(QResizeEvent *) override
++    {
++        if (flow) {
++            flowLayout(width(), true);
++            return;
++        }
++        const int sp = spacing();
++        const int cols = columns();
++        const QSize hint = tileHint();
++        const int stretched = (width() - (cols - 1) * sp) / cols;
++        const int tileW = stretched;
++        const int rowGap = oneColumn ? qRound(2 * ThisPcStyle::scale(this)) : sp;
++        for (int i = 0; i < tiles.size(); ++i) {
++            const int r = i / cols;
++            const int c = i % cols;
++            tiles[i]->setGeometry(c * (tileW + sp), r * (hint.height() + rowGap), tileW, hint.height());
++        }
++    }
++};
++
++// ---------------------------------------------------------------------------
++// Column titles for the table layout, aligned with the rows below.
++// ---------------------------------------------------------------------------
++class ThisPcTableHeader : public QWidget
++{
++public:
++    explicit ThisPcTableHeader(QWidget *parent)
++        : QWidget(parent)
++    {
++        setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
++    }
++    QSize sizeHint() const override
++    {
++        return QSize(100, fontMetrics().height() + qRound(12 * ThisPcStyle::scale(this)));
++    }
++
++protected:
++    void paintEvent(QPaintEvent *) override
++    {
++        using namespace ThisPcStyle;
++        QPainter p(this);
++        const QRect r(0, qRound(10 * scale(this)), width(), fontMetrics().height());
++        const TableCols c = tableColumns(r, scale(this));
++        QFont f = font();
++        f.setPointSizeF(f.pointSizeF() * 12.0 / 13.0);
++        p.setFont(f);
++        p.setPen(mix(baseColor(this), textColor(this), 0.5));
++        p.drawText(c.name, Qt::AlignLeft | Qt::AlignVCenter, i18nc("@title:column", "Drive"));
++        p.drawText(c.used, Qt::AlignRight | Qt::AlignVCenter, i18nc("@title:column space in use", "Used"));
++        p.drawText(c.free, Qt::AlignRight | Qt::AlignVCenter, i18nc("@title:column", "Free"));
++        p.drawText(c.size, Qt::AlignRight | Qt::AlignVCenter, i18nc("@title:column", "Size"));
++    }
++};
++
++// ---------------------------------------------------------------------------
++// Layout picker shown in the view-settings dropdown on This PC: a grid of
++// small previews; click (or arrows + Enter) to switch.
++// ---------------------------------------------------------------------------
++class ThisPcLayoutPicker : public QWidget
++{
++    Q_OBJECT
++public:
++    ThisPcLayoutPicker(const QStringList &names, int current, QWidget *parent)
++        : QWidget(parent)
++        , m_names(names)
++        , m_current(current)
++        , m_focus(current)
++    {
++        setMouseTracking(true);
++        setFocusPolicy(Qt::StrongFocus);
++        setAttribute(Qt::WA_Hover);
++    }
++
++    QSize sizeHint() const override
++    {
++        const int cols = 3;
++        const int rows = (int(m_names.size()) + cols - 1) / cols;
++        return QSize(pad() * 2 + cols * itemSize().width() + (cols - 1) * gap(), pad() * 2 + titleH() + rows * itemSize().height() + (rows - 1) * gap());
++    }
++
++Q_SIGNALS:
++    void chosen(int layout);
++
++protected:
++    void paintEvent(QPaintEvent *) override
++    {
++        using namespace ThisPcStyle;
++        QPainter p(this);
++        p.setRenderHint(QPainter::Antialiasing);
++        const QColor text = palette().color(QPalette::WindowText);
++        QFont tf = font();
++        tf.setWeight(QFont::DemiBold);
++        p.setFont(tf);
++        p.setPen(text);
++        p.drawText(QRect(pad(), pad(), width() - 2 * pad(), titleH()), Qt::AlignLeft | Qt::AlignTop, i18nc("@title:menu", "This PC layout"));
++        for (int i = 0; i < m_names.size(); ++i) {
++            const QRect item = itemRect(i);
++            const bool hover = i == m_hover;
++            const bool focus = hasFocus() && i == m_focus && m_keyboard;
++            if (hover || focus) {
++                p.setPen(Qt::NoPen);
++                p.setBrush(withAlpha(palette().color(QPalette::Highlight), 0.18));
++                p.drawRoundedRect(QRectF(item).adjusted(-4, -4, 4, 4), 8, 8);
++            }
++            const QRectF preview(item.x(), item.y(), item.width(), previewH());
++            drawLayoutPreview(p, preview, i, this);
++            if (i == m_current) {
++                p.setPen(QPen(palette().color(QPalette::Highlight), 2));
++                p.setBrush(Qt::NoBrush);
++                p.drawRoundedRect(preview.adjusted(1, 1, -1, -1), 6, 6);
++            }
++            p.setFont(font());
++            p.setPen(text);
++            p.drawText(QRect(item.x(), int(preview.bottom()) + 4, item.width(), fontMetrics().height()), Qt::AlignHCenter | Qt::AlignTop,
++                       fontMetrics().elidedText(m_names[i], Qt::ElideRight, item.width()));
++        }
++    }
++
++    void mouseMoveEvent(QMouseEvent *e) override
++    {
++        const int h = hit(e->position().toPoint());
++        if (h != m_hover) {
++            m_hover = h;
++            m_keyboard = false;
++            update();
++        }
++    }
++
++    void leaveEvent(QEvent *) override
++    {
++        m_hover = -1;
++        update();
++    }
++
++    void mouseReleaseEvent(QMouseEvent *e) override
++    {
++        const int h = hit(e->position().toPoint());
++        if (h >= 0) {
++            choose(h);
++        }
++    }
++
++    void keyPressEvent(QKeyEvent *e) override
++    {
++        const int n = int(m_names.size());
++        switch (e->key()) {
++        case Qt::Key_Left:
++            m_focus = (m_focus + n - 1) % n;
++            break;
++        case Qt::Key_Right:
++            m_focus = (m_focus + 1) % n;
++            break;
++        case Qt::Key_Up:
++            m_focus = (m_focus + n - 3) % n;
++            break;
++        case Qt::Key_Down:
++            m_focus = (m_focus + 3) % n;
++            break;
++        case Qt::Key_Return:
++        case Qt::Key_Enter:
++        case Qt::Key_Space:
++            choose(m_focus);
++            return;
++        default:
++            QWidget::keyPressEvent(e);
++            return;
++        }
++        m_keyboard = true;
++        update();
++    }
++
++private:
++    void choose(int i)
++    {
++        m_current = i;
++        update();
++        Q_EMIT chosen(i);
++        if (auto *menu = qobject_cast<QMenu *>(window())) {
++            menu->close();
++        }
++    }
++    int pad() const
++    {
++        return 10;
++    }
++    int gap() const
++    {
++        return 12;
++    }
++    int titleH() const
++    {
++        return fontMetrics().height() + 8;
++    }
++    int previewH() const
++    {
++        return 58;
++    }
++    QSize itemSize() const
++    {
++        return QSize(104, previewH() + 4 + fontMetrics().height());
++    }
++    QRect itemRect(int i) const
++    {
++        const QSize s = itemSize();
++        return QRect(pad() + (i % 3) * (s.width() + gap()), pad() + titleH() + (i / 3) * (s.height() + gap()), s.width(), s.height());
++    }
++    int hit(const QPoint &pos) const
++    {
++        for (int i = 0; i < m_names.size(); ++i) {
++            if (itemRect(i).adjusted(-4, -4, 4, 4).contains(pos)) {
++                return i;
++            }
++        }
++        return -1;
++    }
++
++    QStringList m_names;
++    int m_current;
++    int m_focus;
++    int m_hover = -1;
++    bool m_keyboard = false;
++};
++
++// ---------------------------------------------------------------------------
++
++namespace
++{
++enum Section { Ssd, Hdd, OtherDrives, Removable, Network, SectionCount };
++
++QString sectionTitle(int section)
++{
++    switch (section) {
++    case Ssd:
++        return i18nc("@title:group", "Solid-state drives");
++    case Hdd:
++        return i18nc("@title:group", "Hard drives");
++    case OtherDrives:
++        return i18nc("@title:group", "Drives");
++    case Removable:
++        return i18nc("@title:group", "Removable devices");
++    default:
++        return i18nc("@title:group", "Network");
++    }
++}
++
++// 1 = spinning disk, 0 = solid state, -1 = unknown. Asks the kernel
++// (/sys/class/block/<disk>/queue/rotational), so it works for any drive.
++int rotational(const Solid::Device &device)
++{
++    const auto *block = device.as<Solid::Block>();
++    if (!block || block->device().isEmpty()) {
++        return -1;
++    }
++    QString sys = QFileInfo(QStringLiteral("/sys/class/block/") + QFileInfo(block->device()).fileName()).canonicalFilePath();
++    if (sys.isEmpty()) {
++        return -1;
++    }
++    if (QFileInfo::exists(sys + QStringLiteral("/partition"))) {
++        sys = QFileInfo(sys).absolutePath(); // the partition's parent is the whole disk
++    }
++    QFile f(sys + QStringLiteral("/queue/rotational"));
++    if (!f.open(QIODevice::ReadOnly)) {
++        return -1;
++    }
++    return f.readAll().trimmed() == "1" ? 1 : 0;
++}
++}
++
++// The icons live in a static library, so their resource must be registered by hand.
++static void initThisPcResources()
++{
++    Q_INIT_RESOURCE(thispc);
++}
++
++ThisPcView::ThisPcView(QWidget *parent)
++    : QScrollArea(parent)
++    , m_model(DolphinPlacesModelSingleton::instance().placesModel())
++    , m_content(new QWidget(this))
++    , m_layout(new QVBoxLayout(m_content))
++    , m_rebuildTimer(new QTimer(this))
++    , m_capacityTimer(new QTimer(this))
++{
++    initThisPcResources();
++    m_layoutIndex = qMax(0, layoutKeys().indexOf(KConfigGroup(KSharedConfig::openConfig(), QStringLiteral("ThisPc")).readEntry("Layout", QString())));
++    setFrameShape(QFrame::NoFrame);
++    setWidgetResizable(true);
++    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
++    setFocusPolicy(Qt::StrongFocus);
++    viewport()->setBackgroundRole(QPalette::Base);
++    viewport()->setAutoFillBackground(true);
++    m_content->setBackgroundRole(QPalette::Base);
++
++    const qreal k = ThisPcStyle::scale(this);
++    m_layout->setContentsMargins(qRound(20 * k), qRound(16 * k), qRound(20 * k), qRound(20 * k));
++    m_layout->setSpacing(0);
++    setWidget(m_content);
++
++    // Page header: big title + a one-line storage summary.
++    m_hero = new QWidget(m_content);
++    auto *heroLayout = new QHBoxLayout(m_hero);
++    heroLayout->setContentsMargins(qRound(2 * k), 0, qRound(2 * k), qRound(2 * k));
++    heroLayout->setSpacing(qRound(12 * k));
++    m_heroTitle = new QLabel(i18nc("@title", "This PC"), m_hero);
++    QFont titleFont = font();
++    titleFont.setPointSizeF(titleFont.pointSizeF() * 1.5);
++    titleFont.setWeight(QFont::DemiBold);
++    m_heroTitle->setFont(titleFont);
++    m_heroSummary = new QLabel(m_hero);
++    QPalette summaryPalette = m_heroSummary->palette();
++    summaryPalette.setColor(QPalette::WindowText, ThisPcStyle::dimText(this));
++    m_heroSummary->setPalette(summaryPalette);
++    heroLayout->addWidget(m_heroTitle, 0, Qt::AlignBaseline);
++    heroLayout->addStretch(1);
++    heroLayout->addWidget(m_heroSummary, 0, Qt::AlignBaseline);
++
++    m_rebuildTimer->setSingleShot(true);
++    m_rebuildTimer->setInterval(50);
++    connect(m_rebuildTimer, &QTimer::timeout, this, &ThisPcView::rebuild);
++
++    // Keep free space current while the page is on screen.
++    m_capacityTimer->setInterval(10000);
++    connect(m_capacityTimer, &QTimer::timeout, this, &ThisPcView::refreshCapacities);
++
++    auto scheduleRebuild = [this]() {
++        m_rebuildTimer->start();
++    };
++    connect(m_model, &KFilePlacesModel::rowsInserted, this, scheduleRebuild);
++    connect(m_model, &KFilePlacesModel::rowsRemoved, this, scheduleRebuild);
++    connect(m_model, &KFilePlacesModel::rowsMoved, this, scheduleRebuild);
++    connect(m_model, &KFilePlacesModel::dataChanged, this, scheduleRebuild);
++    connect(m_model, &KFilePlacesModel::modelReset, this, scheduleRebuild);
++    connect(m_model, &KFilePlacesModel::layoutChanged, this, scheduleRebuild);
++    connect(m_model, &KFilePlacesModel::reloaded, this, scheduleRebuild);
++    connect(m_model, &KFilePlacesModel::groupHiddenChanged, this, scheduleRebuild);
++    connect(m_model, &KFilePlacesModel::errorMessage, this, &ThisPcView::errorMessage);
++    connect(m_model, &KFilePlacesModel::setupDone, this, [this](const QModelIndex &index, bool success) {
++        if (!m_pendingSetup.isValid() || QModelIndex(m_pendingSetup) != index) {
++            return;
++        }
++        for (ThisPcTile *tile : allTiles()) {
++            tile->setBusy(false);
++        }
++        m_pendingSetup = QPersistentModelIndex();
++        if (!success) {
++            return;
++        }
++        const QUrl url = m_model->url(index);
++        switch (m_pendingMode) {
++        case OpenMode::Here:
++            Q_EMIT urlActivated(url);
++            break;
++        case OpenMode::NewTab:
++            Q_EMIT tabRequested(url);
++            break;
++        case OpenMode::NewActiveTab:
++            Q_EMIT activeTabRequested(url);
++            break;
++        }
++    });
++
++    rebuild();
++}
++
++ThisPcView::~ThisPcView() = default;
++
++bool ThisPcView::isThisPcUrl(const QUrl &url)
++{
++    return url.scheme() == QLatin1String("thispc") && (url.path().isEmpty() || url.path() == QLatin1String("/"));
++}
++
++void ThisPcView::ensurePlaceExists()
++{
++    KConfigGroup group(KSharedConfig::openConfig(), QStringLiteral("ThisPc"));
++    if (group.readEntry("PlaceAdded", false)) {
++        return; // added once already; if the user removed it, leave it removed
++    }
++    KFilePlacesModel *model = DolphinPlacesModelSingleton::instance().placesModel();
++    for (int row = 0; row < model->rowCount(); ++row) {
++        if (isThisPcUrl(model->url(model->index(row, 0)))) {
++            group.writeEntry("PlaceAdded", true);
++            group.sync();
++            return;
++        }
++    }
++    // Visible in Dolphin only: other apps' file dialogs may not have the thispc:/ worker.
++    model->addPlace(i18nc("@item:places", "This PC"), QUrl(QStringLiteral("thispc:/")), QStringLiteral("computer"), QCoreApplication::applicationName());
++    // Put it first, like Windows. movePlace() only reorders in memory, so
++    // re-save the entry with editPlace(), which writes the places file.
++    auto moveToTop = [model]() {
++        for (int row = 0; row < model->rowCount(); ++row) {
++            const QModelIndex index = model->index(row, 0);
++            if (!isThisPcUrl(model->url(index))) {
++                continue;
++            }
++            if (row > 0 && model->movePlace(row, 0)) {
++                const QModelIndex moved = model->index(0, 0);
++                model->editPlace(moved, model->text(moved), model->url(moved), QStringLiteral("computer"), QCoreApplication::applicationName());
++            }
++            break;
++        }
++    };
++    moveToTop();
++    QTimer::singleShot(1000, model, moveToTop);
++    group.writeEntry("PlaceAdded", true);
++    group.sync();
++}
++
++QList<ThisPcTile *> ThisPcView::allTiles() const
++{
++    QList<ThisPcTile *> out;
++    for (ThisPcGrid *grid : m_grids) {
++        out += grid->tiles;
++    }
++    return out;
++}
++
++namespace
++{
++Solid::StorageDrive *driveOf(Solid::Device device)
++{
++    for (int i = 0; i < 4 && device.isValid(); ++i, device = device.parent()) {
++        if (auto *drive = device.as<Solid::StorageDrive>()) {
++            return drive;
++        }
++    }
++    return nullptr;
++}
++}
++
++// Picks the mockup's line icon for a place from what the device really is.
++void ThisPcView::styleTile(ThisPcTile *tile, const QModelIndex &index, bool network, bool removable)
++{
++    using namespace ThisPcStyle;
++    const QColor base = palette().color(QPalette::Active, QPalette::Base);
++    const QColor gray = mix(base, palette().color(QPalette::Active, QPalette::Text), 0.78);
++    tile->iconName = QStringLiteral("database"); // spinning disk / unknown
++    tile->iconColor = gray;
++
++    if (network) {
++        const bool browse = tile->url.scheme() == QLatin1String("remote");
++        tile->iconName = browse ? QStringLiteral("network") : QStringLiteral("server-2");
++        tile->iconColor = browse ? blue : gray;
++        if (tile->setupNeeded) {
++            tile->badgeName = QStringLiteral("plug-connected-x");
++            tile->badgeColor = orange;
++        }
++        return;
++    }
++    if (!m_model->isDevice(index)) {
++        return;
++    }
++    Solid::Device device = m_model->deviceForIndex(index);
++    const auto *access = device.as<Solid::StorageAccess>();
++    const auto *volume = device.as<Solid::StorageVolume>();
++    const QString path = access ? access->filePath() : QString();
++    const QString fs = volume ? volume->fsType() : QString();
++
++    if (device.is<Solid::OpticalDisc>()) {
++        tile->iconName = QStringLiteral("disc");
++        tile->iconColor = removable ? orange : gray;
++    } else if (removable) {
++        const Solid::StorageDrive *drive = driveOf(device);
++        const auto type = drive ? drive->driveType() : Solid::StorageDrive::HardDisk;
++        const bool card = type == Solid::StorageDrive::SdMmc || type == Solid::StorageDrive::CompactFlash || type == Solid::StorageDrive::MemoryStick
++            || type == Solid::StorageDrive::SmartMedia || type == Solid::StorageDrive::Xd;
++        tile->iconName = card ? QStringLiteral("device-sd-card") : QStringLiteral("usb");
++        tile->iconColor = orange;
++    } else if (path == QLatin1String("/")) {
++        tile->iconName = QStringLiteral("device-desktop");
++        tile->iconColor = blue;
++    } else if (fs.startsWith(QLatin1String("ntfs"))) {
++        tile->iconName = QStringLiteral("brand-windows");
++    } else if (path.startsWith(QLatin1String("/boot")) || path.startsWith(QLatin1String("/efi"))) {
++        tile->iconName = QStringLiteral("bolt");
++    } else if (rotational(device) == 0) {
++        tile->iconName = QStringLiteral("cpu-2"); // flash chip = SSD
++    }
++    if (access && access->isEncrypted() && !access->isAccessible()) {
++        tile->badgeName = QStringLiteral("lock");
++        tile->badgeColor = yellow;
++    }
++}
++
++void ThisPcView::rebuild()
++{
++    if (QWidget *focused = QApplication::focusWidget()) {
++        if (auto *tile = qobject_cast<ThisPcTile *>(focused); tile && tile->parentWidget() && tile->parentWidget()->parentWidget() == m_content) {
++            m_focusedUrl = tile->url;
++        }
++    }
++    const bool hadFocus = m_content->isAncestorOf(QApplication::focusWidget());
++
++    for (QWidget *header : std::as_const(m_headers)) {
++        m_layout->removeWidget(header);
++        header->deleteLater();
++    }
++    for (ThisPcGrid *grid : std::as_const(m_grids)) {
++        m_layout->removeWidget(grid);
++        grid->deleteLater();
++    }
++    m_headers.clear();
++    m_grids.clear();
++    while (QLayoutItem *item = m_layout->takeAt(0)) {
++        delete item;
++    }
++    m_layout->addWidget(m_hero);
++    if (m_layoutIndex == int(ThisPcTile::Layout::Table)) {
++        auto *columns = new ThisPcTableHeader(m_content);
++        m_layout->addWidget(columns);
++        m_headers << columns;
++    }
++
++    QList<QModelIndex> sections[SectionCount];
++    for (int row = 0; row < m_model->rowCount(); ++row) {
++        const QModelIndex index = m_model->index(row, 0);
++        if (m_model->isHidden(index)) {
++            continue;
++        }
++        const KFilePlacesModel::GroupType type = m_model->groupType(index);
++        if (m_model->isGroupHidden(type)) {
++            continue;
++        }
++        bool networkShare = false;
++        if (m_model->isDevice(index)) {
++            networkShare = m_model->deviceForIndex(index).is<Solid::NetworkShare>();
++        }
++        if (networkShare || type == KFilePlacesModel::RemoteType) {
++            sections[Network] << index;
++        } else if (type == KFilePlacesModel::DevicesType) {
++            const int rot = m_model->isDevice(index) ? rotational(m_model->deviceForIndex(index)) : -1;
++            sections[rot == 0 ? Ssd : rot == 1 ? Hdd : OtherDrives] << index;
++        } else if (type == KFilePlacesModel::RemovableDevicesType) {
++            sections[Removable] << index;
++        }
++    }
++
++    ThisPcTile *focusTarget = nullptr;
++    for (int s = 0; s < SectionCount; ++s) {
++        if (sections[s].isEmpty()) {
++            continue;
++        }
++        auto *header = new ThisPcSectionHeader(sectionTitle(s), m_headers.isEmpty(), m_content);
++        m_layout->addWidget(header);
++        m_headers << header;
++
++        auto *grid = new ThisPcGrid(m_content);
++        grid->flow = (m_layoutIndex == int(ThisPcTile::Layout::Chips));
++        grid->oneColumn = (m_layoutIndex == int(ThisPcTile::Layout::Table));
++        for (const QModelIndex &index : std::as_const(sections[s])) {
++            auto *tile = new ThisPcTile(grid);
++            tile->index = index;
++            tile->layout = ThisPcTile::Layout(m_layoutIndex);
++            tile->text = m_model->text(index);
++            tile->url = m_model->url(index);
++            tile->setupNeeded = m_model->setupNeeded(index);
++            tile->wantsCapacity = !tile->setupNeeded && m_model->data(index, KFilePlacesModel::CapacityBarRecommendedRole).toBool();
++            styleTile(tile, index, s == Network, s == Removable);
++            if (tile->wantsCapacity) {
++                const auto cached = m_capacityCache.constFind(tile->url);
++                if (cached != m_capacityCache.constEnd()) {
++                    tile->setCapacity(cached->first, cached->second, true);
++                }
++            }
++            const bool singleClick = style()->styleHint(QStyle::SH_ItemView_ActivateItemOnSingleClick, nullptr, this);
++            if (tile->setupNeeded) {
++                tile->subtitle = (s == Network) ? i18nc("@info network share state", "Not connected") : i18nc("@info drive state", "Not mounted");
++                tile->setToolTip(QStringLiteral("%1\n%2").arg(tile->text,
++                                                         singleClick ? i18nc("@info:tooltip", "Click to mount")
++                                                                     : i18nc("@info:tooltip", "Double-click to mount")));
++            } else if (!tile->wantsCapacity) {
++                const QString where = tile->url.toDisplayString(QUrl::PreferLocalFile | QUrl::RemovePassword);
++                tile->setToolTip(tile->url.scheme() == QLatin1String("remote") ? tile->text : QStringLiteral("%1\n%2").arg(tile->text, where));
++            }
++            connect(tile, &ThisPcTile::openRequested, this, [this](ThisPcTile *t, int mode) {
++                openTile(t, mode == 1 ? OpenMode::NewTab : OpenMode::Here);
++            });
++            connect(tile, &ThisPcTile::menuRequested, this, &ThisPcView::showContextMenu);
++            connect(tile, &ThisPcTile::navigateRequested, this, &ThisPcView::moveFocus);
++            connect(tile, &ThisPcTile::pressed, this, &ThisPcView::activated);
++            grid->tiles << tile;
++            if (!focusTarget && tile->url == m_focusedUrl) {
++                focusTarget = tile;
++            }
++        }
++        m_layout->addWidget(grid);
++        m_grids << grid;
++        for (ThisPcTile *tile : std::as_const(grid->tiles)) {
++            tile->show();
++        }
++    }
++
++    if (m_grids.isEmpty()) {
++        auto *empty = new QLabel(i18nc("@info", "No drives to show."), m_content);
++        empty->setAlignment(Qt::AlignCenter);
++        empty->setEnabled(false);
++        m_layout->addWidget(empty);
++        m_headers << empty;
++    }
++    m_layout->addStretch(1);
++    updateSummary();
++
++    if (hadFocus) {
++        if (!focusTarget && !allTiles().isEmpty()) {
++            focusTarget = allTiles().first();
++        }
++        if (focusTarget) {
++            focusTarget->setFocus(Qt::OtherFocusReason);
++        }
++    }
++
++    refreshCapacities();
++}
++
++QStringList ThisPcView::layoutKeys()
++{
++    return {QStringLiteral("FillRows"), QStringLiteral("BigNumbers"), QStringLiteral("Segments"),
++            QStringLiteral("Table"), QStringLiteral("Chips"), QStringLiteral("Watermark")};
++}
++
++QStringList ThisPcView::layoutNames()
++{
++    return {i18nc("@item This PC layout", "Fill rows"), i18nc("@item This PC layout", "Big numbers"), i18nc("@item This PC layout", "Segments"),
++            i18nc("@item This PC layout", "Table"), i18nc("@item This PC layout", "Chips"), i18nc("@item This PC layout", "Watermark")};
++}
++
++void ThisPcView::setLayoutIndex(int index)
++{
++    index = qBound(0, index, int(layoutKeys().size()) - 1);
++    if (index == m_layoutIndex) {
++        return;
++    }
++    m_layoutIndex = index;
++    KConfigGroup group(KSharedConfig::openConfig(), QStringLiteral("ThisPc"));
++    group.writeEntry("Layout", layoutKeys().at(index));
++    group.sync();
++    rebuild();
++    playEntrance();
++}
++
++void ThisPcView::cycleLayout()
++{
++    setLayoutIndex((m_layoutIndex + 1) % int(layoutKeys().size()));
++}
++
++void ThisPcView::setLayoutForViewMode(int mode)
++{
++    // From Dolphin's Icons / Compact / Details entries elsewhere in the UI.
++    setLayoutIndex(mode == 0 ? int(ThisPcTile::Layout::BigNumbers) : mode == 1 ? int(ThisPcTile::Layout::Table) : int(ThisPcTile::Layout::FillRows));
++}
++
++void ThisPcView::fillLayoutMenu(QMenu *menu)
++{
++    auto *picker = new ThisPcLayoutPicker(layoutNames(), m_layoutIndex, menu);
++    connect(picker, &ThisPcLayoutPicker::chosen, this, &ThisPcView::setLayoutIndex);
++    auto *action = new QWidgetAction(menu);
++    action->setDefaultWidget(picker);
++    action->setProperty("thisPcItem", true);
++    menu->addAction(action);
++}
++
++void ThisPcView::updateSummary()
++{
++    int drives = 0;
++    qint64 total = 0;
++    qint64 free = 0;
++    for (ThisPcGrid *grid : std::as_const(m_grids)) {
++        for (ThisPcTile *tile : std::as_const(grid->tiles)) {
++            if (!m_model->isDevice(tile->index) || m_model->deviceForIndex(tile->index).is<Solid::NetworkShare>()) {
++                continue;
++            }
++            ++drives;
++            if (tile->hasCapacity()) {
++                total += tile->total;
++                free += tile->available;
++            }
++        }
++    }
++    Q_UNUSED(drives)
++    m_heroSummary->setText(total > 0 ? i18nc("@info free space of all drives", "%1 free of %2", ThisPcTile::shortSize(free), ThisPcTile::shortSize(total))
++                                     : QString());
++}
++
++// Cards fade and slide in one after another each time the page is opened.
++void ThisPcView::playEntrance()
++{
++    int i = 0;
++    for (ThisPcTile *tile : allTiles()) {
++        tile->playEntrance(i * 45);
++        ++i;
++    }
++}
++
++void ThisPcView::refreshCapacities()
++{
++    if (!isVisible()) {
++        return;
++    }
++    for (ThisPcTile *tile : allTiles()) {
++        if (!tile->wantsCapacity || tile->jobRunning || !tile->url.isValid()) {
++            continue;
++        }
++        tile->jobRunning = true;
++        KIO::FileSystemFreeSpaceJob *job = KIO::fileSystemFreeSpace(tile->url);
++        QPointer<ThisPcTile> guard(tile);
++        connect(job, &KJob::result, this, [this, guard](KJob *finished) {
++            if (!guard) {
++                return;
++            }
++            guard->jobRunning = false;
++            auto *spaceJob = static_cast<KIO::FileSystemFreeSpaceJob *>(finished);
++            if (!finished->error()) {
++                const qint64 size = qint64(spaceJob->size());
++                const qint64 avail = qint64(spaceJob->availableSize());
++                m_capacityCache.insert(guard->url, {size, avail});
++                guard->setCapacity(size, avail, false);
++                updateSummary();
++            }
++        });
++    }
++}
++
++void ThisPcView::openTile(ThisPcTile *tile, OpenMode mode)
++{
++    if (tile->setupNeeded && tile->index.isValid()) {
++        // Mount first; the folder opens from setupDone. Pulse the icon meanwhile.
++        m_pendingSetup = tile->index;
++        m_pendingMode = mode;
++        tile->setBusy(true);
++        m_model->requestSetup(tile->index);
++        return;
++    }
++    // Open right away, exactly like a folder (no waiting on animations).
++    tile->resetPress();
++    m_focusedUrl = tile->url;
++    switch (mode) {
++    case OpenMode::Here:
++        Q_EMIT urlActivated(tile->url);
++        break;
++    case OpenMode::NewTab:
++        Q_EMIT tabRequested(tile->url);
++        break;
++    case OpenMode::NewActiveTab:
++        Q_EMIT activeTabRequested(tile->url);
++        break;
++    }
++}
++
++void ThisPcView::showContextMenu(ThisPcTile *tile, const QPoint &globalPos)
++{
++    // The tile can be rebuilt while the menu is open (device events), so
++    // keep only what we need from it.
++    const QPersistentModelIndex index = tile->index;
++    const QUrl url = tile->url;
++    const bool setupNeeded = tile->setupNeeded;
++    QPointer<ThisPcTile> guard(tile);
++
++    QMenu menu(this);
++    QAction *open = menu.addAction(QIcon::fromTheme(QStringLiteral("document-open")), i18nc("@action:inmenu", "Open"));
++    QAction *openTab = menu.addAction(QIcon::fromTheme(QStringLiteral("tab-new")), i18nc("@action:inmenu", "Open in New Tab"));
++    menu.addSeparator();
++
++    QAction *mount = nullptr;
++    if (setupNeeded && m_model->isDevice(index)) {
++        mount = menu.addAction(QIcon::fromTheme(QStringLiteral("media-mount")), i18nc("@action:inmenu", "Mount"));
++    }
++    QAction *teardown = m_model->teardownActionForIndex(index);
++    if (teardown) {
++        teardown->setParent(&menu);
++        menu.addAction(teardown);
++    }
++    QAction *eject = m_model->ejectActionForIndex(index);
++    if (eject) {
++        eject->setParent(&menu);
++        menu.addAction(eject);
++    }
++
++    QAction *properties = nullptr;
++    if (!setupNeeded) {
++        menu.addSeparator();
++        properties = menu.addAction(QIcon::fromTheme(QStringLiteral("document-properties")), i18nc("@action:inmenu", "Properties"));
++    }
++
++    QAction *chosen = menu.exec(globalPos);
++    if (!chosen) {
++        return;
++    }
++    if (chosen == open || chosen == openTab) {
++        if (guard) {
++            openTile(guard, chosen == open ? OpenMode::Here : OpenMode::NewTab);
++        }
++    } else if (chosen == mount && index.isValid()) {
++        m_model->requestSetup(index);
++    } else if (teardown && chosen == teardown && index.isValid()) {
++        m_model->requestTeardown(index);
++    } else if (eject && chosen == eject && index.isValid()) {
++        m_model->requestEject(index);
++    } else if (chosen == properties) {
++        KPropertiesDialog::showDialog(url, this);
++    }
++}
++
++void ThisPcView::moveFocus(ThisPcTile *from, int key)
++{
++    const QList<ThisPcTile *> tiles = allTiles();
++    if (tiles.isEmpty()) {
++        return;
++    }
++    ThisPcTile *target = nullptr;
++    if (key == Qt::Key_Home) {
++        target = tiles.first();
++    } else if (key == Qt::Key_End) {
++        target = tiles.last();
++    } else if (key == Qt::Key_Left || key == Qt::Key_Right) {
++        const int i = tiles.indexOf(from) + (key == Qt::Key_Left ? -1 : 1);
++        if (i >= 0 && i < tiles.size()) {
++            target = tiles[i];
++        }
++    } else {
++        for (int g = 0; g < m_grids.size(); ++g) {
++            ThisPcGrid *grid = m_grids[g];
++            const int i = grid->tiles.indexOf(from);
++            if (i < 0) {
++                continue;
++            }
++            const int cols = grid->columns();
++            const int col = i % cols;
++            if (key == Qt::Key_Up) {
++                if (i - cols >= 0) {
++                    target = grid->tiles[i - cols];
++                } else if (g > 0) {
++                    ThisPcGrid *prev = m_grids[g - 1];
++                    const int pcols = prev->columns();
++                    const int lastRowStart = ((int(prev->tiles.size()) - 1) / pcols) * pcols;
++                    target = prev->tiles[qMin(lastRowStart + col, int(prev->tiles.size()) - 1)];
++                }
++            } else {
++                if (i + cols < grid->tiles.size()) {
++                    target = grid->tiles[i + cols];
++                } else if ((i / cols) < (int(grid->tiles.size()) - 1) / cols) {
++                    target = grid->tiles.last();
++                } else if (g + 1 < m_grids.size()) {
++                    ThisPcGrid *next = m_grids[g + 1];
++                    target = next->tiles[qMin(col, int(next->tiles.size()) - 1)];
++                }
++            }
++            break;
++        }
++    }
++    if (target) {
++        target->setFocus(Qt::TabFocusReason);
++        ensureWidgetVisible(target);
++    }
++}
++
++void ThisPcView::showEvent(QShowEvent *event)
++{
++    QScrollArea::showEvent(event);
++    // Test hook (tools/interact.sh): THISPC_TEST_MENU=1 re-opens the
++    // view-settings dropdown every 4 s, exactly like clicking its arrow, so a
++    // test can check it on This PC and on normal folders. Inert otherwise.
++    static bool testTimerStarted = false;
++    if (!testTimerStarted && qEnvironmentVariableIntValue("THISPC_TEST_MENU") == 1) {
++        testTimerStarted = true;
++        auto *timer = new QTimer(this);
++        connect(timer, &QTimer::timeout, this, [this]() {
++            if (auto *mainWindow = qobject_cast<KXmlGuiWindow *>(window())) {
++                if (QAction *action = mainWindow->actionCollection()->action(QStringLiteral("view_settings")); action && action->menu()) {
++                    action->menu()->hide();
++                    action->menu()->popup(mainWindow->mapToGlobal(QPoint(mainWindow->width() / 2, 70)));
++                }
++            }
++        });
++        timer->start(4000);
++    }
++    if (!event->spontaneous()) {
++        playEntrance();
++    }
++    refreshCapacities();
++    m_capacityTimer->start();
++}
++
++void ThisPcView::hideEvent(QHideEvent *event)
++{
++    QScrollArea::hideEvent(event);
++    m_capacityTimer->stop();
++}
++
++void ThisPcView::focusInEvent(QFocusEvent *event)
++{
++    QScrollArea::focusInEvent(event);
++    const QList<ThisPcTile *> tiles = allTiles();
++    for (ThisPcTile *tile : tiles) {
++        if (tile->url == m_focusedUrl) {
++            tile->setFocus(event->reason());
++            return;
++        }
++    }
++    if (!tiles.isEmpty()) {
++        tiles.first()->setFocus(event->reason());
++    }
++}
++
++#include "moc_thispcview.cpp"
++#include "thispcview.moc"
+diff --git a/src/thispc/thispcview.h b/src/thispc/thispcview.h
+new file mode 100644
+index 0000000..6fb728f
+--- /dev/null
++++ b/src/thispc/thispcview.h
+@@ -0,0 +1,97 @@
++/*
++ * SPDX-FileCopyrightText: 2026 Dolphin "This PC" contributors
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef THISPCVIEW_H
++#define THISPCVIEW_H
++
++#include <QHash>
++#include <QPair>
++#include <QPersistentModelIndex>
++#include <QPointer>
++#include <QScrollArea>
++#include <QUrl>
++
++class KFilePlacesModel;
++class QLabel;
++class QMenu;
++class QTimer;
++class QVBoxLayout;
++class ThisPcGrid;
++class ThisPcTile;
++
++/**
++ * Shown by DolphinViewContainer instead of the item view when the URL is
++ * thispc:/ — a grid of drive tiles (icon, name, usage bar, free space),
++ * grouped into "Devices and drives", "Removable devices" and "Network
++ * locations". Data comes from the same KFilePlacesModel as the Places
++ * panel, so hidden places and hidden groups stay hidden here too.
++ */
++class ThisPcView : public QScrollArea
++{
++    Q_OBJECT
++
++public:
++    explicit ThisPcView(QWidget *parent = nullptr);
++    ~ThisPcView() override;
++
++    static bool isThisPcUrl(const QUrl &url);
++
++    /** Adds a "This PC" entry to the Places panel once per user. */
++    static void ensurePlaceExists();
++
++    /** Called by the view-settings button while This PC is shown. */
++    Q_INVOKABLE void cycleLayout();
++    Q_INVOKABLE void setLayoutForViewMode(int mode);
++    /** Puts the layout picker (with previews) into the view-settings menu. */
++    Q_INVOKABLE void fillLayoutMenu(QMenu *menu);
++    void setLayoutIndex(int index);
++
++    static QStringList layoutKeys();
++    static QStringList layoutNames();
++
++Q_SIGNALS:
++    void urlActivated(const QUrl &url);
++    void tabRequested(const QUrl &url);
++    void activeTabRequested(const QUrl &url);
++    void errorMessage(const QString &message);
++    void activated();
++
++protected:
++    void showEvent(QShowEvent *event) override;
++    void hideEvent(QHideEvent *event) override;
++    void focusInEvent(QFocusEvent *event) override;
++
++private:
++    enum class OpenMode { Here, NewTab, NewActiveTab };
++
++    void rebuild();
++    void updateSummary();
++    void playEntrance();
++    void styleTile(ThisPcTile *tile, const QModelIndex &index, bool network, bool removable);
++    void refreshCapacities();
++    void openTile(ThisPcTile *tile, OpenMode mode);
++    void showContextMenu(ThisPcTile *tile, const QPoint &globalPos);
++    void moveFocus(ThisPcTile *from, int key);
++    QList<ThisPcTile *> allTiles() const;
++
++    KFilePlacesModel *m_model;
++    QWidget *m_content;
++    QVBoxLayout *m_layout;
++    QTimer *m_rebuildTimer;
++    QTimer *m_capacityTimer;
++    QList<ThisPcGrid *> m_grids;
++    QList<QWidget *> m_headers;
++    QWidget *m_hero = nullptr;
++    QLabel *m_heroTitle = nullptr;
++    QLabel *m_heroSummary = nullptr;
++    QHash<QUrl, QPair<qint64, qint64>> m_capacityCache; // url -> (total, available)
++    QPersistentModelIndex m_pendingSetup;
++    OpenMode m_pendingMode = OpenMode::Here;
++    QUrl m_focusedUrl;
++    int m_layoutIndex = 0; // ThisPcTile::Layout; 0 = "Fill rows" (default)
++};
++
++#endif
+diff --git a/src/views/dolphinviewactionhandler.cpp b/src/views/dolphinviewactionhandler.cpp
+index 6fd5d6b..88654e6 100644
+--- a/src/views/dolphinviewactionhandler.cpp
++++ b/src/views/dolphinviewactionhandler.cpp
+@@ -241,6 +241,11 @@ void DolphinViewActionHandler::createActions(SelectionMode::ActionTextHelper *ac
+     viewModeActions->setToolButtonPopupMode(QToolButton::ToolButtonPopupMode::MenuButtonPopup);
+     connect(viewModeActions, &KSelectAction::actionTriggered, this, &DolphinViewActionHandler::slotViewModeActionTriggered);
+     connect(viewModeActions, &KSelectAction::triggered, this, [this, viewModeActions, iconsAction, compactAction, detailsAction]() {
++        // This PC: the button flips between its two layouts instead.
++        if (QObject *thisPc = m_currentView ? m_currentView->property("thisPcPage").value<QObject *>() : nullptr) {
++            QMetaObject::invokeMethod(thisPc, "cycleLayout");
++            return;
++        }
+         // Loop through the actions when button is clicked
+         const auto currentAction = viewModeActions->currentAction();
+         if (currentAction == iconsAction) {
+@@ -425,6 +430,29 @@ void DolphinViewActionHandler::createActions(SelectionMode::ActionTextHelper *ac
+     viewSettings->addAction(adjustViewProps);
+     viewSettings->setPopupMode(QToolButton::ToolButtonPopupMode::MenuButtonPopup);
+     connect(viewSettings, &KActionMenu::triggered, viewModeActions, &KSelectAction::triggered);
++
++    // This PC: the dropdown shows the layout picker instead of the folder view
++    // options; on every other location it shows Dolphin's normal entries.
++    m_viewSettingsDefaults = viewSettings->menu()->actions();
++    connect(viewSettings->menu(), &QMenu::aboutToShow, this, [this, viewSettings]() {
++        QMenu *menu = viewSettings->menu();
++        const auto current = menu->actions();
++        for (QAction *action : current) {
++            if (action->property("thisPcItem").toBool()) {
++                menu->removeAction(action);
++                action->deleteLater();
++            }
++        }
++        QObject *thisPc = m_currentView ? m_currentView->property("thisPcPage").value<QObject *>() : nullptr;
++        if (thisPc) {
++            for (QAction *action : std::as_const(m_viewSettingsDefaults)) {
++                menu->removeAction(action);
++            }
++            QMetaObject::invokeMethod(thisPc, "fillLayoutMenu", Q_ARG(QMenu *, menu));
++        } else if (menu->actions().isEmpty()) {
++            menu->addActions(m_viewSettingsDefaults);
++        }
++    });
+     // HACK KActionMenu doesn't set a parent for its menu() causing accessibility traversal issues
+     viewSettings->menu()->setParent(QApplication::activeWindow());
+ }
+@@ -514,6 +542,13 @@ QActionGroup *DolphinViewActionHandler::createFileItemRolesActionGroup(const QSt
+ void DolphinViewActionHandler::slotViewModeActionTriggered(QAction *action)
+ {
+     const DolphinView::Mode mode = action->data().value<DolphinView::Mode>();
++    // This PC: Icons picks "Big numbers", Compact/Details pick "Fill rows";
++    // the folder view mode itself stays untouched.
++    if (QObject *thisPc = m_currentView ? m_currentView->property("thisPcPage").value<QObject *>() : nullptr) {
++        QMetaObject::invokeMethod(thisPc, "setLayoutForViewMode", Q_ARG(int, int(mode)));
++        updateViewActions(); // keep the menu's check mark on the real folder mode
++        return;
++    }
+     m_currentView->setViewMode(mode);
+ 
+     QAction *viewModeMenu = m_actionCollection->action(QStringLiteral("view_mode"));
+diff --git a/src/views/dolphinviewactionhandler.h b/src/views/dolphinviewactionhandler.h
+index 20aa689..45aabda 100644
+--- a/src/views/dolphinviewactionhandler.h
++++ b/src/views/dolphinviewactionhandler.h
+@@ -289,6 +289,7 @@ private:
+ 
+     KActionCollection *m_actionCollection;
+     DolphinView *m_currentView;
++    QList<QAction *> m_viewSettingsDefaults; // view-settings menu entries (swapped out on This PC)
+ 
+     QHash<QByteArray, KToggleAction *> m_sortByActions;
+     QHash<QByteArray, KToggleAction *> m_visibleRoles;

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from pathlib import Path
 
 import gi
 gi.require_version("Gtk", "4.0")
@@ -90,7 +91,9 @@ class ChoosePage(Gtk.Box):
 
         self._apps_holder = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
         self.stack.add_titled_with_icon(self._apps_holder, "apps", "Apps", "system-software-install-symbolic")
-        self._build_kde()
+        self._kde_rows = {}
+        if system.offer_kde_settings():
+            self._build_kde()
         self._build_tweaks()
 
     # ── data load ──
@@ -161,20 +164,24 @@ class ChoosePage(Gtk.Box):
             rows = []
             for a in items:
                 installed = apps_mod.is_installed(a, st)
-                row = Adw.ActionRow(title=a.name, subtitle=a.description, activatable=not installed)
+                usable = not installed and apps_mod.is_available(a, st)
+                row = Adw.ActionRow(title=a.name, subtitle=a.description, activatable=usable)
                 row.add_prefix(app_icon([a.icon, a.flatpak_id, a.id], a.domain,
                                         CATEGORY_ICONS.get(cat, "application-x-executable-symbolic")))
                 if installed:
                     row.add_suffix(pill("Installed", "ok"))
+                elif not usable:
+                    row.add_suffix(pill("Not available"))
+                    row.set_tooltip_text("Nobody packages this any more, so it can't be installed right now")
                 else:
-                    src = {"flatpak": "Flatpak", "aur": "AUR"}.get(a.source)
+                    src = {"flatpak": "Flatpak", "aur": "AUR", "github": "GitHub"}.get(a.source)
                     if src:
                         row.add_suffix(pill(src))
-                chk = Gtk.CheckButton(active=a.default and not installed, sensitive=not installed,
+                chk = Gtk.CheckButton(active=a.default and usable, sensitive=usable,
                                       valign=Gtk.Align.CENTER)
                 chk.connect("toggled", lambda *_: self._update_summary())
                 row.add_suffix(chk)
-                if not installed:
+                if usable:
                     row.set_activatable_widget(chk)
                 g.add(row)
                 rows.append((row, a))
@@ -217,13 +224,6 @@ class ChoosePage(Gtk.Box):
                          ("dim-label",), wrap=True))
         intro.append(txt)
         box.append(intro)
-        on_kde = system.is_kde()
-        if not on_kde:
-            warn = Adw.Banner(title="You're not in a KDE Plasma session — these settings are off by default.",
-                              revealed=True)
-            box.append(warn)
-
-        self._kde_rows = {}
         for cat, icon, desc in CATEGORIES:
             items = [s for s in SETTINGS if s.category == cat and self.profile.available(s)]
             if not items:
@@ -237,7 +237,7 @@ class ChoosePage(Gtk.Box):
                 row = Adw.ExpanderRow(title=s.title, subtitle=s.tldr)
                 row.set_subtitle_lines(2)
                 row.add_prefix(Gtk.Image(icon_name=s.icon, pixel_size=28))
-                sw = Gtk.Switch(active=s.default and on_kde, valign=Gtk.Align.CENTER)
+                sw = Gtk.Switch(active=s.default, valign=Gtk.Align.CENTER)
                 sw.connect("notify::active", lambda *_: self._update_summary())
                 row.add_suffix(sw)
                 why = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
@@ -271,7 +271,7 @@ class ChoosePage(Gtk.Box):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22)
         g = _group("Shell and system tweaks", "Small extras. Each one checks first and skips itself if already done.")
         self._tweak_rows = {}
-        for t in TWEAKS:
+        for t in [t for t in TWEAKS if t.available()]:
             row = Adw.ExpanderRow(title=t.title, subtitle=t.tldr)
             row.set_subtitle_lines(2)
             row.add_prefix(Gtk.Image(icon_name=t.icon, pixel_size=24))
@@ -282,6 +282,14 @@ class ChoosePage(Gtk.Box):
                           margin_top=10, margin_bottom=12, margin_start=14, margin_end=14)
             why.append(label("Why", ("why-title",)))
             why.append(label(t.why, ("why-text",), wrap=True))
+            if t.preview and Path(t.preview).is_file():
+                pic = Gtk.Picture.new_for_filename(t.preview)
+                pic.set_can_shrink(True)
+                pic.set_content_fit(Gtk.ContentFit.CONTAIN)
+                pic.set_size_request(-1, 260)
+                pic.set_margin_top(8)
+                pic.add_css_class("preview-picture")
+                why.append(pic)
             row.add_row(why)
             g.add(row)
             self.tweak_switches[t.id] = sw

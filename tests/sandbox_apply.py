@@ -84,8 +84,9 @@ rc = subprocess.run([sys.executable, "-c", check], env=env).returncode
 # undo: queue it, "log in" again, and the skel kwinrc must be back
 subprocess.run([sys.executable, "-m", "ckdeps", "kde", "undo"], env=env, check=True)
 subprocess.run(["sh", "-c", f'. "{script}"'], env=env, check=True)
-kw = (home / ".config/kwinrc").read_text()
-undo_ok = "library=org.kde.breeze" in kw and "aurorae" not in kw
+# (or gone again, on systems whose fresh user doesn't have one)
+fresh, now = Path("/etc/skel/.config/kwinrc"), home / ".config/kwinrc"
+undo_ok = now.read_bytes() == fresh.read_bytes() if fresh.exists() else not now.exists()
 print("undo restored fresh kwinrc:", undo_ok)
 rc = rc or (0 if undo_ok else 1)
 leak = subprocess.run(["grep", "-rIl", str(Path.home()), str(home)], capture_output=True, text=True).stdout
